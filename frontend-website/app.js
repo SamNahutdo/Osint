@@ -119,7 +119,6 @@
   }
 
   if (!sessionId || !shareToken) {
-    setStatus("No active Kali session link. No location was requested or sent.");
     return;
   }
 
