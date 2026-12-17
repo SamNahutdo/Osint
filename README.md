@@ -59,9 +59,29 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Choose **Create & Start Demonstration Website** from the menu. Use **this
-computer** for a local test, or **local network** to share the page with devices
-on the same Wi-Fi/LAN.
+## How to use it
+
+1. Start the program with `python3 main.py` (or `python main.py` on Windows).
+2. Select **[01] Create & Start Demonstration Website**.
+3. Enter a page title, theme, and session duration. Choose **this computer** for
+   a local test or **local network** to share it with devices on the same
+   Wi-Fi/LAN.
+4. Choose a port and whether to enable HTTPS. The program opens the page in the
+   operator's browser and prints the session URL in the terminal. In LAN mode,
+   share that URL only with participants who have agreed to the test.
+5. On a participant's device, open the URL and read the consent notice. They can
+   select simulated coordinates, or opt in to a real location request, grant
+   browser permission, review the preview, and press **Confirm & Share
+   Location**.
+6. Watch the terminal for page-visit and consented-submission messages. Select
+   **[02] Monitor Authorized Sessions** to view the saved-submission dashboard.
+   Use **[03] Manage Saved Records** to view, export, or clear records.
+7. Select **[00] Exit** when finished. Clear the saved records after the test if
+   they are no longer needed.
+
+For real geolocation from LAN devices, configure trusted certificate and key
+paths as `ssl_cert` and `ssl_key` in `data/config.json` before starting with
+HTTPS enabled. Without trusted HTTPS, use simulated coordinates for LAN tests.
 
 ## Update an existing clone
 
