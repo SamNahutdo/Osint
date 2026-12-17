@@ -1,4 +1,4 @@
-# Kali Public Location Demo
+# Portfolio UI and Kali Location Demo
 
 This page is served by Kali through ngrok. Vercel and a custom domain are not
 required.
@@ -39,12 +39,13 @@ variable needs to be updated. Visitors on ngrok's free plan must click its
 
 ## Visitor privacy
 
-- The page discloses that location and accuracy are sent to the Kali operator.
-- A visitor must choose **Allow location** and grant the browser's location
-  permission. Choosing **Not now** or denying permission sends no real
-  coordinates.
-- **Show sample coordinates** stays in the visitor's browser and is not
-  uploaded.
+- A session-specific link opens one clear consent prompt before requesting
+  location. It explains that one location and its accuracy will be sent to the
+  Kali operator and saved until cleared.
+- Choosing **Not now** sends nothing. Choosing **Allow & share once** triggers
+  the browser's own location permission; denying it sends nothing.
+- The page has no further location-sharing button after the initial choice.
+- A link without an active session does not request location.
 - The session-specific link contains a share token. Share it only with
   participants who have agreed to the demonstration.
 - Clear saved records after the test if they are no longer needed.

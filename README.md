@@ -64,6 +64,27 @@ Choose **05** to open the participant link. Choose **02** to view submissions.
 Keep the terminal open while testing; press **Ctrl+C** or choose **00** to stop.
 No Vercel setup or custom domain is needed.
 
+### Optional: use the Vercel website
+
+For Vercel to forward submissions to Kali, set `KALI_API_URL` to your ngrok
+HTTPS base URL and `KALI_API_TOKEN` in Vercel. On Kali,
+`HAS_WATCHING_API_TOKEN` must have the same value. The direct ngrok setup above
+does not need this relay token.
+
+Enter the relay token each time you open a new Kali terminal, then start the
+demo:
+
+```bash
+read -rsp "Vercel relay token: " HAS_WATCHING_API_TOKEN; echo
+export HAS_WATCHING_API_TOKEN
+bash run_kali_demo.sh
+```
+
+Keep the terminal open while testing. Option **05** still creates an ngrok
+session link; to use Vercel, replace its ngrok host with your Vercel host and
+keep the `?session=...&share=...` query unchanged. Unset the token after stopping:
+`unset HAS_WATCHING_API_TOKEN`.
+
 ## Participant instructions
 
 1. Open the link in Chrome, Firefox, or Safari. **Do not use Messenger's or
