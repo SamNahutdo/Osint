@@ -74,6 +74,20 @@ def test_tls_paths_are_prompted_and_validated_for_current_run(tmp_path, monkeypa
     assert config == {"ssl_cert": "", "ssl_key": ""}
 
 
+def test_vercel_demo_menu_action_opens_hosted_site(monkeypatch):
+    opened = []
+    monkeypatch.setattr(
+        main.webbrowser,
+        "open",
+        lambda url, new=0: opened.append((url, new)) or True,
+    )
+    monkeypatch.setattr(main.console, "print", lambda *_args, **_kwargs: None)
+
+    main.action_open_vercel_demo()
+
+    assert opened == [(main.VERCEL_DEMO_URL, 2)]
+
+
 def test_consent_required_and_submission_recorded():
     session = generator.create_session(title="Consent Test", theme="dark", ttl_minutes=10)
     client = server.app.test_client()

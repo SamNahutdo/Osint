@@ -39,6 +39,7 @@ from server import (
 console = Console()
 _SERVER_THREAD: Optional[threading.Thread] = None
 _SERVER_RUNNING = False
+VERCEL_DEMO_URL = "https://dendejsds.vercel.app/"
 
 
 def render_banner() -> None:
@@ -78,6 +79,7 @@ def render_menu() -> None:
         ("[02]", "Monitor Authorized Sessions"),
         ("[03]", "Manage Saved Records"),
         ("[04]", "About This Tool"),
+        ("[05]", "Open Vercel Location Demo"),
         ("[00]", "Exit"),
     ]
     for code, label in menu_items:
@@ -371,6 +373,18 @@ def action_about() -> None:
     console.print(Panel(about_text, title="About HAS WATCHING", border_style="yellow"))
 
 
+def action_open_vercel_demo() -> None:
+    """[05] Open the hosted frontend-only sample in the default browser."""
+    if webbrowser.open(VERCEL_DEMO_URL, new=2):
+        console.print(f"[+] Opened Vercel demo: {VERCEL_DEMO_URL}", style="green")
+    else:
+        console.print(
+            "[!] Could not open a browser automatically. Open this URL manually:",
+            style="yellow",
+        )
+        console.print(VERCEL_DEMO_URL, style="cyan")
+
+
 def main() -> None:
     """Run the interactive CLI loop."""
     while True:
@@ -386,11 +400,13 @@ def main() -> None:
             action_manage_records()
         elif choice in {"04", "4"}:
             action_about()
+        elif choice in {"05", "5"}:
+            action_open_vercel_demo()
         elif choice in {"00", "0"}:
             console.print("[*] Exiting HAS WATCHING. Goodbye.", style="cyan")
             break
         else:
-            console.print("[-] Invalid option. Please choose 00-04.", style="red")
+            console.print("[-] Invalid option. Please choose 00-05.", style="red")
 
         Prompt.ask("\nPress Enter to continue", default="")
 

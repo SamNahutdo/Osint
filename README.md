@@ -54,6 +54,9 @@ python main.py
 6. Watch the terminal for page-visit and consented-submission messages. Select
    **[02] Monitor Authorized Sessions** to view the saved-submission dashboard.
    Use **[03] Manage Saved Records** to view, export, or clear records.
+   **[05] Open Vercel Location Demo** opens the hosted static sample in your
+   default browser; that sample displays location only in the visitor's browser
+   and does not send it to the Kali terminal.
 7. Select **[00] Exit** when finished. Clear the saved records after the test if
    they are no longer needed.
 
