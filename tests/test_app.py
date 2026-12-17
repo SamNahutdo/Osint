@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 import generator
+import main
 import server
 
 
@@ -43,6 +44,34 @@ def test_expired_session_is_invalid():
     session = generator.create_session(title="Expired Demo", theme="dark", ttl_minutes=10)
     session["expires_at"] = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
     assert generator.is_session_valid(session) is False
+
+
+def test_tls_paths_are_prompted_and_validated_for_current_run(tmp_path, monkeypatch):
+    cert = tmp_path / "server.crt"
+    key = tmp_path / "server.key"
+    cert.write_text("test certificate", encoding="utf-8")
+    key.write_text("test private key", encoding="utf-8")
+    answers = iter([str(cert), str(key)])
+
+    class TestSSLContext:
+        def load_cert_chain(self, certfile, keyfile):
+            assert certfile == str(cert)
+            assert keyfile == str(key)
+
+    monkeypatch.setattr(
+        main.Prompt,
+        "ask",
+        lambda _prompt, default="": next(answers),
+    )
+    monkeypatch.setattr(
+        main.ssl,
+        "SSLContext",
+        lambda _protocol: TestSSLContext(),
+    )
+
+    config = {"ssl_cert": "", "ssl_key": ""}
+    assert main._configure_tls(config) == (str(cert.resolve()), str(key.resolve()))
+    assert config == {"ssl_cert": "", "ssl_key": ""}
 
 
 def test_consent_required_and_submission_recorded():

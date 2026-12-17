@@ -197,6 +197,8 @@ def run_server(
     host: Optional[str] = None,
     port: Optional[int] = None,
     use_https: Optional[bool] = None,
+    ssl_cert: Optional[str] = None,
+    ssl_key: Optional[str] = None,
 ) -> None:
     """Start the Flask server using config.json defaults or overrides."""
     config = load_config()
@@ -206,8 +208,8 @@ def run_server(
 
     ssl_context = None
     if https_enabled:
-        cert = config.get("ssl_cert", "")
-        key = config.get("ssl_key", "")
+        cert = ssl_cert or config.get("ssl_cert", "")
+        key = ssl_key or config.get("ssl_key", "")
         if cert and key and Path(cert).exists() and Path(key).exists():
             ssl_context = (cert, key)
         else:

@@ -40,9 +40,11 @@ python main.py
 3. Enter a page title, theme, and session duration. Choose **this computer** for
    a local test or **local network** to share it with devices on the same
    Wi-Fi/LAN.
-4. Choose a port and whether to enable HTTPS. The program opens the page in the
-   operator's browser and prints the session URL in the terminal. In LAN mode,
-   share that URL only with participants who have agreed to the test.
+4. Choose a port and whether to enable HTTPS. For LAN HTTPS, enter the paths to
+   an existing trusted certificate and matching private key when prompted. The
+   app validates them and uses them for this run without saving the paths. It
+   then opens the page in the operator's browser and prints the session URL in
+   the terminal. Share that URL only with participants who agreed to the test.
 5. On a participant's device, open the URL and read the consent notice. For a
    real location, they click **Allow & Share My Location** and grant the browser
    request; the location is then submitted immediately. To avoid sharing real
@@ -53,9 +55,10 @@ python main.py
 7. Select **[00] Exit** when finished. Clear the saved records after the test if
    they are no longer needed.
 
-For real geolocation from LAN devices, configure trusted certificate and key
-paths as `ssl_cert` and `ssl_key` in `data/config.json` before starting with
-HTTPS enabled. Without trusted HTTPS, use simulated coordinates for LAN tests.
+The certificate must be trusted by participant devices and valid for the LAN
+hostname or IP address. If you do not have a trusted certificate and key, use
+HTTP with simulated coordinates for LAN tests; the app does not generate or
+install certificates.
 
 ## Update an existing clone
 

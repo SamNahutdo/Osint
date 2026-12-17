@@ -6,12 +6,13 @@ import csv
 import ipaddress
 import json
 import socket
+import ssl
 import threading
 import time
 import webbrowser
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import pyfiglet
 from rich.console import Console
@@ -105,6 +106,45 @@ def _lan_addresses() -> List[str]:
     return sorted(addresses)
 
 
+def _configure_tls(config: Dict[str, Any]) -> Optional[Tuple[str, str]]:
+    """Prompt for and validate a trusted TLS certificate and private key."""
+    cert_path = str(config.get("ssl_cert", "")).strip()
+    key_path = str(config.get("ssl_key", "")).strip()
+    cert = Path(cert_path).expanduser() if cert_path else None
+    key = Path(key_path).expanduser() if key_path else None
+
+    if cert is None or not cert.is_file() or key is None or not key.is_file():
+        console.print(
+            "[*] Enter paths to an existing trusted TLS certificate and matching private key.",
+            style="cyan",
+        )
+        cert_path = Prompt.ask("TLS certificate file path", default=cert_path)
+        key_path = Prompt.ask("TLS private key file path", default=key_path)
+        cert = Path(cert_path).expanduser() if cert_path.strip() else None
+        key = Path(key_path).expanduser() if key_path.strip() else None
+
+    if cert is None or not cert.is_file() or key is None or not key.is_file():
+        console.print(
+            "[!] The certificate and private key files must both exist. "
+            "No website was started.",
+            style="yellow",
+        )
+        return None
+
+    try:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(str(cert), str(key))
+    except (OSError, ssl.SSLError, ValueError) as exc:
+        console.print(
+            f"[!] Could not load the TLS certificate/key pair: {exc}",
+            style="yellow",
+        )
+        return None
+
+    console.print("[+] Trusted HTTPS certificate validated for this run.", style="green")
+    return str(cert.resolve()), str(key.resolve())
+
+
 def action_start_demo() -> None:
     """[01] Create a session and start the consent-based demonstration site."""
     global _SERVER_THREAD, _SERVER_RUNNING
@@ -130,23 +170,23 @@ def action_start_demo() -> None:
         "Enable HTTPS? (required for browser location outside localhost)",
         default=audience == "local network",
     )
+    tls_paths = None
     if audience == "local network" and use_https:
-        cert = Path(str(config.get("ssl_cert", "")))
-        key = Path(str(config.get("ssl_key", "")))
-        if not cert.is_file() or not key.is_file():
-            console.print(
-                "[!] LAN geolocation requires a trusted TLS certificate and key. "
-                "Configure ssl_cert and ssl_key in data/config.json, or choose "
-                "HTTP for simulated-coordinate testing only.",
-                style="yellow",
-            )
+        tls_paths = _configure_tls(config)
+        if tls_paths is None:
             return
 
     session = create_session(title=title, theme=theme, ttl_minutes=ttl)
 
     _SERVER_THREAD = threading.Thread(
         target=run_server,
-        kwargs={"host": host, "port": port, "use_https": use_https},
+        kwargs={
+            "host": host,
+            "port": port,
+            "use_https": use_https,
+            "ssl_cert": tls_paths[0] if tls_paths else None,
+            "ssl_key": tls_paths[1] if tls_paths else None,
+        },
         daemon=True,
     )
     _SERVER_THREAD.start()
