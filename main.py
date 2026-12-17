@@ -375,14 +375,14 @@ def action_about() -> None:
         "Developer: Sam Nahutdo\n"
         "Tagline: Every Coordinate Tells a Story.\n"
         "Purpose: Lightweight educational geolocation and privacy research framework.\n"
-        "Security: Location is shared only after explicit consent, browser permission, "
-        "preview, and confirmation. No visitor IP addresses are shown in the terminal."
+        "Security: Location is shared only after clear disclosure, an explicit visitor action, "
+        "and browser permission. No visitor IP addresses are shown in the terminal."
     )
     console.print(Panel(about_text, title="About HAS WATCHING", border_style="yellow"))
 
 
 def action_open_vercel_demo() -> None:
-    """[05] Open the Vercel demo, including the latest active session when available."""
+    """[05] Open Vercel with an active session-specific sharing link."""
     sessions = [
         session
         for session in load_sessions().values()
@@ -391,15 +391,25 @@ def action_open_vercel_demo() -> None:
     if sessions:
         sessions.sort(key=lambda session: session.get("created_at", ""), reverse=True)
         session = sessions[0]
-        url = (
-            f"{VERCEL_DEMO_URL}?session={session['session_id']}"
-            f"&share={session['share_token']}"
-        )
     else:
-        url = VERCEL_DEMO_URL
+        session = create_session(
+            title="Vercel Location Sharing Demonstration",
+            theme="light",
+            ttl_minutes=30,
+        )
+        console.print(
+            f"[+] Created Vercel session {session['session_id']} "
+            f"(expires {session['expires_at']}).",
+            style="green",
+        )
+
+    url = (
+        f"{VERCEL_DEMO_URL}?session={session['session_id']}"
+        f"&share={session['share_token']}"
+    )
 
     if webbrowser.open(url, new=2):
-        console.print(f"[+] Opened Vercel demo: {url}", style="green")
+        console.print(f"[+] Opened session-specific Vercel demo: {url}", style="green")
     else:
         console.print(
             "[!] Could not open a browser automatically. Open this URL manually:",

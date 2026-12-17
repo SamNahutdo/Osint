@@ -1,9 +1,9 @@
 # Vercel Location Demo and Kali Relay
 
 The page uses Vercel HTTPS and a serverless API relay to send a one-time
-location to the Kali demo only after the visitor grants browser permission and
-then separately confirms **Send to Kali**. The relay's shared secret stays in
-server environment variables and is not included in browser code.
+location to Kali after the visitor reads the disclosure, chooses
+**Allow location**, and grants browser permission. The relay's shared secret
+stays in server environment variables and is not included in browser code.
 
 ## Deploy to Vercel
 
@@ -22,16 +22,16 @@ this subfolder as the Vercel project root keeps this site and its API separate.
 
 ## Start the Kali side
 
-1. In one Kali terminal, run `python3 main.py` and select **[01]**. Choose
-   **this computer**, keep HTTPS off, and note the session ID printed by the
-   program. The local Flask demo stays on `127.0.0.1:8080`.
-2. Generate a long token:
+1. In one Kali terminal, run `python3 main.py` and select **[05]**. It creates
+   or reuses an active session and opens the session-specific Vercel link.
+   Share that link only with the intended participants.
+2. Generate a long token if you do not already have one:
 
 ```bash
 python3 -c 'import secrets; print(secrets.token_urlsafe(32))'
 ```
 
-3. In a second terminal, set that same token in `HAS_WATCHING_API_TOKEN` and
+3. In a second terminal, set the same token used for Vercel in `HAS_WATCHING_API_TOKEN` and
    start the API-only relay:
 
 ```bash
@@ -54,10 +54,8 @@ cloudflared tunnel --url http://127.0.0.1:8081
 Copy the HTTPS URL it prints into Vercel's `KALI_API_URL` setting. Quick Tunnel
 URLs change when restarted; update the Vercel variable and redeploy if that
 happens. Keep the relay and tunnel running while testing.
-5. Set the exact same token as `KALI_API_TOKEN` in Vercel, then redeploy. Start
-   a new session after deploying; the Kali terminal prints a session-specific
-   Vercel participant link. Share that link only with the people participating
-   in the demonstration.
+5. Set the exact same token as `KALI_API_TOKEN` in Vercel, then redeploy. Keep
+   the active session link from step 1.
 6. Select **[02] Monitor Authorized Sessions** in Kali to view submissions.
    Use **[03] Manage Saved Records** to export or clear the saved coordinates.
 
@@ -65,10 +63,11 @@ happens. Keep the relay and tunnel running while testing.
 
 - The page explains that coordinates and accuracy will be sent to the Kali
   operator and saved there until cleared.
-- The visitor must grant browser permission, review the reading, and separately
-  press **Send to Kali**. Denying permission or not confirming sends nothing.
-- **Show sample coordinates** is simulated data; it is also sent only if the
-  visitor explicitly presses **Send to Kali**.
+- The visitor must choose **Allow location** and grant browser permission.
+  The one-time reading is sent after that choice. Denying permission or
+  choosing **Not now** sends nothing.
+- **Show sample coordinates** is simulated and remains in the visitor's
+  browser; it is not uploaded.
 - The Vercel link contains a session share token. Treat it as an invitation and
   share it only with intended participants.
 - Do not use this demo to collect anyone's location without their informed,

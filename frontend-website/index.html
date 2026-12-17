@@ -29,7 +29,7 @@
         <div class="hero-copy">
           <p class="eyebrow">A PRIVATE, ONE-TIME TEST</p>
           <h1>Your location.<br>Your choice.</h1>
-          <p>Share one location with the Kali demo only if you choose to allow it and then confirm sending.</p>
+          <p>With a valid Kali session link, choosing to share asks browser permission and sends one location to the demo.</p>
         </div>
       </section>
 
@@ -37,16 +37,15 @@
         <p class="eyebrow">BEFORE YOU CONTINUE</p>
         <h2>What this demo does</h2>
         <p>
-          Choosing <strong>Allow location</strong> opens your browser's
-          permission prompt. After that, this page shows you one reading.
-          Nothing is sent just because you grant browser permission.
+          When opened with a valid Kali session link, choosing
+          <strong>Allow location</strong> opens your browser's permission
+          prompt. If you allow it there, this page sends one location and its
+          accuracy to the Kali demonstration.
         </p>
         <p>
-          To share, you must also choose <strong>Send to Kali</strong>. That
-          sends your coordinates and accuracy to the demonstration operator's
-          Kali server, where the record is saved until the operator clears it.
-          Choose <strong>Not now</strong>, deny permission, or don't confirm
-          sending to share nothing.
+          The record is saved on the demonstration operator's Kali server until
+          it is cleared. Choose <strong>Not now</strong> or deny browser
+          permission to send nothing. Sample coordinates are never uploaded.
         </p>
       </section>
 
@@ -55,9 +54,8 @@
         <h2 id="demo-heading">Try it when you're ready</h2>
         <p>The browser controls its own permission prompt. This page cannot override your choice.</p>
         <div class="button-row">
-          <button type="button" id="btn-request" class="button button-primary">Request location</button>
+          <button type="button" id="btn-request" class="button button-primary">Allow &amp; share location</button>
           <button type="button" id="btn-sample" class="button button-outline">Show sample coordinates</button>
-          <button type="button" id="btn-share" class="button button-primary" hidden>Send to Kali</button>
         </div>
         <p id="status" class="status" role="status" aria-live="polite">
           No location has been requested.
@@ -81,9 +79,11 @@
       <p class="eyebrow">LOCATION PERMISSION</p>
       <h2 id="dialog-heading">We respect your privacy</h2>
       <p>
-        Choose <strong>Allow location</strong> to open your browser's permission
-        prompt. This only displays a location reading here. You will see a
-        separate <strong>Send to Kali</strong> button before anything is sent.
+        With a valid Kali session link, choosing <strong>Allow location</strong>
+        opens your browser's permission prompt. If you allow it there, one
+        location and its accuracy will be sent to the Kali demo and saved until
+        cleared. You can choose <strong>Not now</strong> or deny permission to
+        send nothing.
       </p>
       <p class="dialog-note">
         Choose <strong>Not now</strong> to continue without requesting your

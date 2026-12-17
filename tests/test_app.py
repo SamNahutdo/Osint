@@ -75,7 +75,7 @@ def test_tls_paths_are_prompted_and_validated_for_current_run(tmp_path, monkeypa
     assert config == {"ssl_cert": "", "ssl_key": ""}
 
 
-def test_vercel_demo_menu_action_opens_hosted_site(monkeypatch):
+def test_vercel_demo_menu_creates_session_link_when_none_is_active(monkeypatch):
     opened = []
     monkeypatch.setattr(
         main.webbrowser,
@@ -86,7 +86,14 @@ def test_vercel_demo_menu_action_opens_hosted_site(monkeypatch):
 
     main.action_open_vercel_demo()
 
-    assert opened == [(main.VERCEL_DEMO_URL, 2)]
+    session = next(iter(generator.load_sessions().values()))
+    assert opened == [
+        (
+            f"{main.VERCEL_DEMO_URL}?session={session['session_id']}"
+            f"&share={session['share_token']}",
+            2,
+        )
+    ]
 
 
 def test_vercel_demo_menu_uses_active_session_link(monkeypatch):

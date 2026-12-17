@@ -21,7 +21,7 @@
 | **[02] Monitor Authorized Sessions** | Opens the live terminal dashboard for sessions and location submissions received by the Kali Flask demo. |
 | **[03] Manage Saved Records** | View, export, or clear records saved by the Kali Flask demo. Clearing asks for confirmation. |
 | **[04] About This Tool** | Shows a short description and privacy note. The full usage instructions are in this README. |
-| **[05] Open Vercel Location Demo** | Opens the hosted site at [dendejsds.vercel.app](https://dendejsds.vercel.app/). With the protected relay configured and a session-specific link, a visitor can explicitly send one location to Kali. Browser permission alone does not send anything. |
+| **[05] Open Vercel Location Demo** | Creates or reuses a session and opens its Vercel participant link. After the visitor chooses **Allow location** and grants browser permission, the one-time location is sent to Kali. |
 | **[00] Exit** | Closes the terminal menu. |
 
 ### Location example
@@ -81,10 +81,10 @@ python main.py
 To share from the Vercel page, deploy the frontend and configure the protected
 relay using the instructions in
 [frontend-website/README.md](./frontend-website/README.md). Start a session
-with **[01]**, then share the Vercel participant link printed in the terminal.
-On Vercel, the visitor must grant browser permission, review the reading, and
-then separately press **Send to Kali**. The Kali API relay must be running;
-**[05]** opens the general Vercel page but does not start the relay.
+with **[05]** and share the session-specific Vercel link printed in the
+terminal. The visitor sees a clear disclosure, chooses **Allow location**, and
+grants the browser permission; that action sends one location to Kali. The
+Kali API relay and tunnel must be running.
 
 ## Update an existing clone
 

@@ -4,14 +4,13 @@
   const btnDialogNotNow = document.getElementById("btn-dialog-not-now");
   const btnRequest = document.getElementById("btn-request");
   const btnSample = document.getElementById("btn-sample");
-  const btnShare = document.getElementById("btn-share");
   const status = document.getElementById("status");
   const result = document.getElementById("location-result");
   const latitude = document.getElementById("latitude");
   const longitude = document.getElementById("longitude");
   const accuracy = document.getElementById("accuracy");
   const source = document.getElementById("source");
-  const buttons = [btnDialogAllow, btnRequest, btnSample, btnShare];
+  const buttons = [btnDialogAllow, btnRequest, btnSample];
   const params = new URLSearchParams(window.location.search);
   const sessionId = params.get("session");
   const shareToken = params.get("share");
@@ -42,25 +41,14 @@
     accuracy.textContent = Math.round(Number(coords.accuracy)) + " m";
     source.textContent = label;
     result.hidden = false;
-    btnShare.hidden = !sessionId || !shareToken;
-    setStatus(
-      btnShare.hidden
-        ? "Location is displayed here only. Open the session-specific Vercel link to enable sharing."
-        : "Review the reading. It will be sent only if you choose “Send to Kali”.",
-      btnShare.hidden ? "error" : ""
-    );
-    requestInProgress = false;
-    setButtonsDisabled(false);
   }
 
   async function sendToKali() {
-    if (requestInProgress || !pendingLocation || !sessionId || !shareToken) {
+    if (!pendingLocation || !sessionId || !shareToken) {
       return;
     }
 
-    requestInProgress = true;
-    setButtonsDisabled(true);
-    setStatus("Sending the confirmed location to the Kali demonstration...", "");
+    setStatus("Location received. Sending it to the Kali demonstration...", "");
 
     try {
       const response = await fetch("/api/submit", {
@@ -85,7 +73,6 @@
       }
 
       setStatus("Location sent to Kali and saved for this session.", "success");
-      btnShare.hidden = true;
     } catch (error) {
       setStatus(error.message || "The location could not be sent. Please try again.", "error");
     } finally {
@@ -108,7 +95,19 @@
     setStatus("Waiting for your browser's location permission...", "");
 
     navigator.geolocation.getCurrentPosition(
-      (position) => showResult(position.coords, "Browser location"),
+      (position) => {
+        showResult(position.coords, "Browser location");
+        if (sessionId && shareToken) {
+          void sendToKali();
+        } else {
+          setStatus(
+            "Location is displayed here only. Open the session-specific link from Kali to send it.",
+            "error"
+          );
+          requestInProgress = false;
+          setButtonsDisabled(false);
+        }
+      },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
           setStatus("Permission was denied. No real location was displayed or sent.", "error");
@@ -134,6 +133,9 @@
       { latitude: 37.7749, longitude: -122.4194, accuracy: 15 },
       "Simulated sample"
     );
+    setStatus("Simulated coordinates are displayed here only; no location was sent.", "");
+    requestInProgress = false;
+    setButtonsDisabled(false);
   }
 
   function closeDialog() {
@@ -160,5 +162,4 @@
   });
   btnRequest.addEventListener("click", requestLocation);
   btnSample.addEventListener("click", showSample);
-  btnShare.addEventListener("click", sendToKali);
 })();
