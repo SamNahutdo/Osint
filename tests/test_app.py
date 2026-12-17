@@ -94,7 +94,7 @@ def test_public_demo_menu_requires_the_launcher_url(monkeypatch):
 
 def test_public_demo_menu_creates_session_link_when_none_is_active(monkeypatch):
     opened = []
-    public_url = "https://demo.trycloudflare.com"
+    public_url = "https://demo.ngrok-free.app"
     monkeypatch.setenv("HAS_WATCHING_PUBLIC_URL", public_url)
     monkeypatch.setattr(
         main.webbrowser,
@@ -116,7 +116,7 @@ def test_public_demo_menu_creates_session_link_when_none_is_active(monkeypatch):
 
 
 def test_public_demo_menu_uses_active_session_link(monkeypatch):
-    public_url = "https://demo.trycloudflare.com"
+    public_url = "https://demo.ngrok-free.app"
     monkeypatch.setenv("HAS_WATCHING_PUBLIC_URL", public_url)
     session = generator.create_session(title="Public Test", theme="dark", ttl_minutes=10)
     opened = []
@@ -183,7 +183,7 @@ def test_relay_requires_token_and_explicit_session_share(monkeypatch):
 
 def test_relay_accepts_same_origin_submission_with_session_share_token(monkeypatch):
     session = generator.create_session(title="Direct Demo Test", theme="dark", ttl_minutes=10)
-    public_url = "https://demo.trycloudflare.com"
+    public_url = "https://demo.ngrok-free.app"
     monkeypatch.setenv("HAS_WATCHING_PUBLIC_URL", public_url)
     client = relay_server.app.test_client()
     payload = {

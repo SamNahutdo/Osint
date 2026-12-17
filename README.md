@@ -42,9 +42,17 @@ chmod +x install.sh
 bash run_kali_demo.sh
 ```
 
-Install `cloudflared` separately if it is not already available. The launcher
-starts the public demo, relay, and temporary Cloudflare Quick Tunnel from one
-terminal. Keep that terminal open while testing.
+Install ngrok and create a free account if needed. Configure the account
+authtoken once without putting it in your shell history:
+
+```bash
+read -rsp "Paste ngrok authtoken: " NGROK_AUTHTOKEN; echo
+ngrok config add-authtoken "$NGROK_AUTHTOKEN"
+unset NGROK_AUTHTOKEN
+```
+
+Keep the token private. The launcher starts the public demo, relay, and tunnel
+from one terminal; keep that terminal open while testing.
 
 ### Windows
 
@@ -85,8 +93,9 @@ To share publicly from Kali, start `bash run_kali_demo.sh`, then select **[05]**
 and share the session-specific link printed in the terminal with an intended
 participant. The visitor sees a disclosure, chooses **Allow location**, and
 grants browser permission; that action sends one location to Kali. The public
-link changes when the launcher restarts, so share the new link each time. This
-path does not require Vercel or a Cloudflare-managed domain.
+host name is assigned to your ngrok account and stays stable across restarts.
+Option **[05]** prints the session-specific participant link. This path does
+not require Vercel or a custom domain.
 
 ## Update an existing clone
 
@@ -116,7 +125,7 @@ python3 main.py
 - LAN HTTP can be used for page and simulated-coordinate testing, but browsers
   block real location requests on non-secure LAN pages.
 - The public launcher binds the consent-based website and relay to loopback on
-  port 8081 and exposes that service through Cloudflare Quick Tunnel. Do not
+  port 8081 and exposes that service through ngrok. Do not
   expose the Flask development server on port 8080 to the public internet.
 
 ## Visitor flow

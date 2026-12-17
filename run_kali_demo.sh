@@ -10,7 +10,7 @@ if [[ ! -x "$PYTHON" ]]; then
     exit 1
 fi
 
-for command_name in cloudflared curl grep head tail; do
+for command_name in ngrok curl tail; do
     if ! command -v "$command_name" >/dev/null 2>&1; then
         echo "[-] Required command not found: $command_name"
         exit 1
@@ -19,9 +19,10 @@ done
 
 LOG_DIR="$(mktemp -d)"
 chmod 700 "$LOG_DIR"
-CLOUDFLARED_LOG="$LOG_DIR/cloudflared.log"
+NGROK_LOG="$LOG_DIR/ngrok.log"
+NGROK_API_RESPONSE="$LOG_DIR/ngrok-endpoints.json"
 RELAY_LOG="$LOG_DIR/relay.log"
-CLOUDFLARED_PID=""
+NGROK_PID=""
 RELAY_PID=""
 
 cleanup() {
@@ -31,16 +32,16 @@ cleanup() {
     if [[ -n "$RELAY_PID" ]] && kill -0 "$RELAY_PID" 2>/dev/null; then
         kill "$RELAY_PID" 2>/dev/null || true
     fi
-    if [[ -n "$CLOUDFLARED_PID" ]] && kill -0 "$CLOUDFLARED_PID" 2>/dev/null; then
-        kill "$CLOUDFLARED_PID" 2>/dev/null || true
+    if [[ -n "$NGROK_PID" ]] && kill -0 "$NGROK_PID" 2>/dev/null; then
+        kill "$NGROK_PID" 2>/dev/null || true
     fi
     if [[ -n "$RELAY_PID" ]]; then
         wait "$RELAY_PID" 2>/dev/null || true
     fi
-    if [[ -n "$CLOUDFLARED_PID" ]]; then
-        wait "$CLOUDFLARED_PID" 2>/dev/null || true
+    if [[ -n "$NGROK_PID" ]]; then
+        wait "$NGROK_PID" 2>/dev/null || true
     fi
-    rm -f -- "$CLOUDFLARED_LOG" "$RELAY_LOG"
+    rm -f -- "$NGROK_LOG" "$NGROK_API_RESPONSE" "$RELAY_LOG"
     rmdir -- "$LOG_DIR" 2>/dev/null || true
     exit "$exit_code"
 }
@@ -49,18 +50,22 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-echo "[*] Starting a temporary Cloudflare Quick Tunnel..."
-cloudflared tunnel --url http://127.0.0.1:8081 >"$CLOUDFLARED_LOG" 2>&1 &
-CLOUDFLARED_PID=$!
+echo "[*] Starting the ngrok tunnel..."
+ngrok http 8081 >"$NGROK_LOG" 2>&1 &
+NGROK_PID=$!
 
 PUBLIC_URL=""
 for _ in {1..60}; do
-    if ! kill -0 "$CLOUDFLARED_PID" 2>/dev/null; then
-        echo "[-] cloudflared stopped before creating a tunnel:"
-        tail -n 40 "$CLOUDFLARED_LOG"
+    if ! kill -0 "$NGROK_PID" 2>/dev/null; then
+        echo "[-] ngrok stopped before creating an endpoint:"
+        tail -n 40 "$NGROK_LOG"
         exit 1
     fi
-    PUBLIC_URL="$(grep -Eo 'https://[[:alnum:]-]+\.trycloudflare\.com' "$CLOUDFLARED_LOG" | head -n 1 || true)"
+    if curl --silent --fail --max-time 1 \
+        http://127.0.0.1:4040/api/endpoints \
+        --output "$NGROK_API_RESPONSE"; then
+        PUBLIC_URL="$("$PYTHON" -c 'import json,sys; endpoints=json.load(sys.stdin).get("endpoints", []); print(next((endpoint.get("public_url", "") for endpoint in endpoints if endpoint.get("public_url", "").startswith("https://")), ""))' < "$NGROK_API_RESPONSE" 2>/dev/null || true)"
+    fi
     if [[ -n "$PUBLIC_URL" ]]; then
         break
     fi
@@ -68,13 +73,14 @@ for _ in {1..60}; do
 done
 
 if [[ -z "$PUBLIC_URL" ]]; then
-    echo "[-] Timed out waiting for Cloudflare to provide a URL:"
-    tail -n 40 "$CLOUDFLARED_LOG"
+    echo "[-] Timed out waiting for ngrok to provide an HTTPS URL:"
+    tail -n 40 "$NGROK_LOG"
+    echo "[*] Confirm ngrok is installed and configured with your account authtoken."
     exit 1
 fi
 
 export HAS_WATCHING_PUBLIC_URL="$PUBLIC_URL"
-echo "[+] Public URL: $PUBLIC_URL"
+echo "[+] Stable ngrok URL: $PUBLIC_URL"
 echo "[*] Starting the consent-based demo and relay..."
 "$PYTHON" relay_server.py >"$RELAY_LOG" 2>&1 &
 RELAY_PID=$!
@@ -99,26 +105,7 @@ if [[ "$RELAY_READY" != true ]]; then
     exit 1
 fi
 
-TUNNEL_CONNECTED=false
-for _ in {1..30}; do
-    if grep -Fq "Registered tunnel connection" "$CLOUDFLARED_LOG"; then
-        TUNNEL_CONNECTED=true
-        break
-    fi
-    if ! kill -0 "$CLOUDFLARED_PID" 2>/dev/null; then
-        echo "[-] cloudflared stopped while connecting:"
-        tail -n 40 "$CLOUDFLARED_LOG"
-        exit 1
-    fi
-    sleep 1
-done
-
-if [[ "$TUNNEL_CONNECTED" != true ]]; then
-    echo "[-] Cloudflare did not register a tunnel connection:"
-    tail -n 40 "$CLOUDFLARED_LOG"
-    exit 1
-fi
-
 echo "[+] Relay is ready. Choose [05] in the menu to open a session link."
+echo "[*] Visitors on the free ngrok plan may need to click its Visit screen once."
 echo "[*] Press Ctrl+C or choose [00] to stop the menu, relay, and tunnel."
 "$PYTHON" main.py
