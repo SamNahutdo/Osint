@@ -7,57 +7,130 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <main class="container">
-    <header class="card header-card">
-      <div class="badge">EDUCATIONAL GEOLOCATION &amp; PRIVACY DEMONSTRATION</div>
-      <h1>{{ title }}</h1>
-      <p class="subtitle">
-        Operated by <strong>{{ operator }}</strong> &bull; Session ID: <code>{{ session_id }}</code>
-      </p>
-      <p class="expiry">
-        Session expires at: <span id="expires-at">{{ expires_at }}</span>
-      </p>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="HAS WATCHING demo home">
+        HAS <span>WATCHING</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#demo">Demo</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#about">About</a>
+      </nav>
     </header>
 
-    <section class="card notice-card" aria-labelledby="consent-heading">
-      <h2 id="consent-heading">Informed Consent Notice</h2>
-      <p>
-        This page is part of an authorized educational demonstration using
-        <strong>I Was Watching On You (HAS WATCHING)</strong>.
-      </p>
-      <ul>
-        <li>Your location is not collected just because you open this page.</li>
-        <li>If you click <strong>Allow &amp; Share My Location</strong> and grant browser permission, your one-time location is sent to the session operator immediately. There is no separate preview or confirmation step.</li>
-        <li>To avoid sharing your real location, choose <strong>Share Simulated Coordinates</strong>; this sends sample coordinates instead.</li>
-        <li>Shared data (latitude, longitude, accuracy, timestamp, and consent status) will be saved on the demonstration host and visible to the session operator.</li>
-        <li>You can deny the browser request or leave this page at any time. Browser geolocation works only on localhost or a trusted HTTPS connection. The operator should delete saved records when the demonstration is finished.</li>
-      </ul>
-    </section>
-
-    <section class="card action-card">
-      <h2>Share a One-Time Location</h2>
-      <div class="button-row">
-        <button type="button" id="btn-get-location" class="btn btn-primary">
-          Allow &amp; Share My Location
-        </button>
-        <button type="button" id="btn-simulate" class="btn btn-secondary">
-          Share Simulated Coordinates
-        </button>
+    <dialog id="consent-dialog" class="consent-dialog" aria-labelledby="dialog-heading">
+      <div class="consent-panel">
+        <p class="section-kicker">LOCATION PERMISSION</p>
+        <h2 id="dialog-heading">Your location. Your choice.</h2>
+        <p>
+          Choose <strong>Allow location</strong> to open your browser's permission
+          prompt. If you allow it there, your one-time coordinates are sent to
+          the session operator immediately. If you previously allowed location
+          for this site, the browser may skip its prompt; your choice here still
+          shares only once for this visit.
+        </p>
+        <p class="dialog-detail">
+          Nothing is sent if you choose <strong>Not now</strong> or deny the
+          browser request. Simulated coordinates are available if you don't want
+          to share your real location.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" id="btn-dialog-simulate" class="btn btn-dialog-secondary">
+            Use simulated data
+          </button>
+          <button type="button" id="btn-dialog-close" class="btn btn-dialog-secondary">
+            Not now
+          </button>
+          <button type="button" id="btn-dialog-allow" class="btn btn-dialog-primary">
+            Allow location
+          </button>
+        </div>
+        <p class="dialog-footnote">The browser controls its own permission prompt.</p>
       </div>
+    </dialog>
 
-      <div id="status-box" class="status-box info" role="status">
-        [*] Choose an option. Real coordinates are sent only after you grant browser permission.
-      </div>
+    <main id="home" class="container">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-sun"></div>
+          <div class="art-ridge art-ridge-back"></div>
+          <div class="art-ridge art-ridge-front"></div>
+          <div class="art-grass"></div>
+          <div class="hero-stamp">EDUCATIONAL LOCATION LAB</div>
+        </div>
 
-      <div id="result-panel" class="result-panel hidden">
-        <h3>Submission Complete</h3>
-        <p>Your one-time location has been recorded for this session.</p>
-      </div>
-    </section>
-  </main>
+        <div class="hero-copy">
+          <p class="eyebrow">ONE-TIME SHARING · SESSION {{ session_id }}</p>
+          <h1 id="hero-title">{{ title }}</h1>
+          <p class="hero-subtitle">
+            A transparent demonstration of browser location permission.
+            You decide whether to share.
+          </p>
+          <p class="session-meta">
+            Hosted by <strong>{{ operator }}</strong>
+            <span aria-hidden="true">·</span>
+            Expires <time>{{ expires_at }}</time>
+          </p>
+        </div>
+      </section>
+
+      <section id="privacy" class="consent-card" aria-labelledby="consent-heading">
+        <div class="section-kicker">PLEASE READ BEFORE CONTINUING</div>
+        <h2 id="consent-heading">Your location stays your choice.</h2>
+        <p>
+          Choose <strong>Allow location</strong> above or
+          <strong>Request &amp; Share My Location</strong> below to open the
+          browser's native permission prompt. If you choose Allow there, your
+          one-time coordinates are sent to the session operator immediately.
+        </p>
+        <p>
+          Choosing <strong>Not now</strong> or denying browser permission sends
+          no real coordinates. If permission was already granted on a previous
+          visit, the page waits for you to choose a share button for this visit.
+        </p>
+        <div class="data-note">
+          Shared coordinates, accuracy, timestamp, and consent status are saved
+          on the demonstration host. Choose simulated coordinates to test
+          without sharing your real location.
+        </div>
+      </section>
+
+      <section id="demo" class="action-card" aria-labelledby="action-heading">
+        <div class="action-copy">
+          <p class="eyebrow">YOUR CHOICE</p>
+          <h2 id="action-heading">Try the location demo</h2>
+          <p>
+            The browser's own permission dialog controls access. This page
+            cannot override a denial or change your browser settings. This
+            page does not send anything until you make a choice.
+          </p>
+        </div>
+        <div class="button-row">
+          <button type="button" id="btn-get-location" class="btn btn-primary">
+            Request &amp; Share My Location
+          </button>
+          <button type="button" id="btn-simulate" class="btn btn-secondary">
+            Share Simulated Coordinates
+          </button>
+        </div>
+        <div id="status-box" class="status-box info" role="status" aria-live="polite">
+          [*] Choose Request &amp; Share My Location to open the browser prompt.
+        </div>
+        <div id="result-panel" class="result-panel hidden" role="status">
+          <strong>Location shared.</strong>
+          <span>Your one-time submission was recorded for this session.</span>
+        </div>
+      </section>
+    </main>
+
+    <footer id="about" class="site-footer">
+      HAS WATCHING <span>·</span> An educational geolocation and privacy demo
+    </footer>
+  </div>
 
   <script>
-    window.HWS_SESSION_ID = "{{ session_id }}";
+    window.HWS_SESSION_ID = {{ session_id|tojson }};
   </script>
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>

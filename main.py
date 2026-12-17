@@ -157,7 +157,7 @@ def action_start_demo() -> None:
         "Website title",
         default="Authorized Location Sharing Demonstration",
     )
-    theme = Prompt.ask("Theme", choices=["dark", "light"], default="dark")
+    theme = Prompt.ask("Theme", choices=["dark", "light"], default="light")
     ttl = IntPrompt.ask("Session expiration (minutes)", default=30)
     audience = Prompt.ask(
         "Who can access it?",

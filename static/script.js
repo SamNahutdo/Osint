@@ -1,6 +1,10 @@
 (() => {
   const btnGetLocation = document.getElementById("btn-get-location");
   const btnSimulate = document.getElementById("btn-simulate");
+  const consentDialog = document.getElementById("consent-dialog");
+  const btnDialogAllow = document.getElementById("btn-dialog-allow");
+  const btnDialogSimulate = document.getElementById("btn-dialog-simulate");
+  const btnDialogClose = document.getElementById("btn-dialog-close");
   const statusBox = document.getElementById("status-box");
   const resultPanel = document.getElementById("result-panel");
   const actionButtons = [btnGetLocation, btnSimulate];
@@ -16,6 +20,14 @@
     actionButtons.forEach((button) => {
       button.disabled = disabled;
     });
+  }
+
+  function closeConsentDialog() {
+    if (typeof consentDialog.close === "function" && consentDialog.open) {
+      consentDialog.close();
+    } else {
+      consentDialog.removeAttribute("open");
+    }
   }
 
   async function submitLocation(latitude, longitude, accuracy, simulated) {
@@ -51,7 +63,7 @@
     }
   }
 
-  btnGetLocation.addEventListener("click", () => {
+  function requestLocation() {
     if (requestInProgress) {
       return;
     }
@@ -62,7 +74,7 @@
 
     requestInProgress = true;
     setButtonsDisabled(true);
-    setStatus("[*] Requesting one-time browser location...", "info");
+    setStatus("[*] Waiting for the browser's location permission...", "info");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         submitLocation(
@@ -74,7 +86,7 @@
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
-          setStatus("[!] Location permission was denied.", "warn");
+          setStatus("[!] Location permission was denied. No real location was sent.", "warn");
         } else if (error.code === error.POSITION_UNAVAILABLE) {
           setStatus("[-] Location information is unavailable.", "error");
         } else if (error.code === error.TIMEOUT) {
@@ -87,9 +99,9 @@
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
-  });
+  }
 
-  btnSimulate.addEventListener("click", () => {
+  function shareSimulatedLocation() {
     if (requestInProgress) {
       return;
     }
@@ -97,5 +109,32 @@
     requestInProgress = true;
     setButtonsDisabled(true);
     submitLocation(37.7749, -122.4194, 15.0, true);
+  }
+
+  if (typeof consentDialog.showModal === "function") {
+    consentDialog.showModal();
+  } else {
+    consentDialog.setAttribute("open", "");
+  }
+
+  btnDialogAllow.addEventListener("click", () => {
+    closeConsentDialog();
+    requestLocation();
   });
+  btnDialogSimulate.addEventListener("click", () => {
+    closeConsentDialog();
+    shareSimulatedLocation();
+  });
+  btnDialogClose.addEventListener("click", () => {
+    closeConsentDialog();
+    setStatus("[*] No location was shared. You can choose an option below when ready.", "info");
+  });
+  consentDialog.addEventListener("click", (event) => {
+    if (event.target === consentDialog) {
+      closeConsentDialog();
+    }
+  });
+
+  btnGetLocation.addEventListener("click", requestLocation);
+  btnSimulate.addEventListener("click", shareSimulatedLocation);
 })();

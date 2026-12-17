@@ -7,7 +7,7 @@
 | Feature | Description |
 | --- | --- |
 | Demonstration website | Creates a responsive, expiring page with a dark or light theme. |
-| Voluntary location test | Sends a one-time browser location only after the visitor clicks the share button and grants browser permission. |
+| Voluntary location test | Shows a consent dialog first; the browser's native permission prompt opens only after the visitor chooses to share. |
 | Simulation mode | Shares sample coordinates instead of requesting the visitor's real location. |
 | Terminal activity | Reports page visits and confirmed location submissions without displaying visitor IP addresses. |
 | Session dashboard | Shows authorized submissions and session status in the terminal. |
@@ -45,10 +45,12 @@ python main.py
    app validates them and uses them for this run without saving the paths. It
    then opens the page in the operator's browser and prints the session URL in
    the terminal. Share that URL only with participants who agreed to the test.
-5. On a participant's device, open the URL and read the consent notice. For a
-   real location, they click **Allow & Share My Location** and grant the browser
-   request; the location is then submitted immediately. To avoid sharing real
-   coordinates, they can click **Share Simulated Coordinates** instead.
+5. On a participant's device, open the URL and read the consent dialog. Choose
+   **Allow location** to open the browser's native permission prompt; choosing
+   **Allow** there sends the one-time location immediately. If permission was
+   already granted, the browser may skip its prompt and share after this choice.
+   **Not now** sends nothing, and **Use simulated data** shares only sample
+   coordinates.
 6. Watch the terminal for page-visit and consented-submission messages. Select
    **[02] Monitor Authorized Sessions** to view the saved-submission dashboard.
    Use **[03] Manage Saved Records** to view, export, or clear records.
@@ -93,11 +95,15 @@ python3 main.py
 ## Visitor flow
 
 1. The visitor reads what data will be saved and who can see it.
-2. To share real coordinates, they click **Allow & Share My Location**. The
-   browser prompts for permission; granting it sends the one-time location
-   immediately. Denying permission sends no real coordinates.
-3. Alternatively, clicking **Share Simulated Coordinates** submits sample data
-   without requesting browser location.
+2. The visitor chooses **Allow location** in the consent dialog to open the
+   browser prompt. If they choose **Allow** there, the one-time location is sent
+   immediately. When permission was already granted, the browser can skip its
+   prompt but this choice still initiates a one-time share. Choosing **Not now**
+   or denying browser permission sends no real coordinates.
+3. Alternatively, **Use simulated data** submits sample coordinates without
+   requesting browser location. If permission was previously granted, the
+   browser may not show another prompt; the visitor must still choose to share
+   for that visit.
 4. The terminal reports the submission. Records are stored on the demonstration
    host in `data/locations.json`.
 

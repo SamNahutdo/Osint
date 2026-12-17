@@ -116,7 +116,7 @@ def test_public_data_access_blocked():
     assert resp.status_code == 403
 
 
-def test_location_page_discloses_immediate_share_after_permission():
+def test_location_page_shows_consent_dialog_before_browser_request():
     session = generator.create_session(title="Auto Share Test", theme="dark", ttl_minutes=10)
     client = server.app.test_client()
 
@@ -124,9 +124,12 @@ def test_location_page_discloses_immediate_share_after_permission():
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "not collected just because you open this page" in html
-    assert "Allow &amp; Share My Location" in html
-    assert "sent to the session operator immediately" in html
+    assert 'id="consent-dialog"' in html
+    assert "Your location. Your choice." in html
+    assert "your browser's permission" in html
+    assert "your one-time coordinates are sent" in html
+    assert "choose a share button for this visit" in html
+    assert "Request &amp; Share My Location" in html
     assert 'id="preview-panel"' not in html
 
 
