@@ -82,6 +82,7 @@ def create_session(
 
     session_data: Dict[str, Any] = {
         "session_id": session_id,
+        "share_token": secrets.token_urlsafe(32),
         "title": title.strip() or "Authorized Location Sharing Demonstration",
         "theme": normalized_theme,
         "operator": operator_name.strip() or "Sam Nahutdo",

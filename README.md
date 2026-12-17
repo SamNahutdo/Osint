@@ -21,17 +21,17 @@
 | **[02] Monitor Authorized Sessions** | Opens the live terminal dashboard for sessions and location submissions received by the Kali Flask demo. |
 | **[03] Manage Saved Records** | View, export, or clear records saved by the Kali Flask demo. Clearing asks for confirmation. |
 | **[04] About This Tool** | Shows a short description and privacy note. The full usage instructions are in this README. |
-| **[05] Open Vercel Location Demo** | Opens the hosted site at [dendejsds.vercel.app](https://dendejsds.vercel.app/). It uses Vercel's HTTPS and does not require the Kali localhost server. The current static sample displays location only in the visitor's browser; it does **not** send it to Kali or appear in options 02/03. |
+| **[05] Open Vercel Location Demo** | Opens the hosted site at [dendejsds.vercel.app](https://dendejsds.vercel.app/). With the protected relay configured and a session-specific link, a visitor can explicitly send one location to Kali. Browser permission alone does not send anything. |
 | **[00] Exit** | Closes the terminal menu. |
 
 ### Location example
 
 This screenshot is an example of the Kali terminal dashboard showing location
 records submitted to the Flask demo after the visitor's consent flow. It is not
-a screenshot of the Vercel static sample.
-
+a screenshot of the Vercel webpage.
+<!--
 <img src="./image/sample.png" alt="Example Kali terminal dashboard showing consented location records" width="100%">
-
+-->
 ## Run it
 
 ### Kali Linux / Ubuntu
@@ -67,21 +67,24 @@ python main.py
    when prompted. The app validates and uses them for that run without saving
    the paths. Without a trusted certificate, use HTTP for simulated-coordinate
    testing only. Share the URL only with participants who agreed to the test.
-6. On a participant's device, open the URL and read the consent dialog. Choose
-   **Allow location** to open the browser's native permission prompt; choosing
-   **Allow** there sends the one-time location immediately. If permission was
-   already granted, the browser may skip its prompt and share after this choice.
-   **Not now** sends nothing, and **Use simulated data** shares only sample
-   coordinates.
+6. On a participant's device, open the local Flask URL and read the consent
+   dialog. Choose **Allow location** to open the browser's native permission
+   prompt; choosing **Allow** there sends the one-time location for that visit.
+   If browser permission was already granted, the browser may skip its prompt.
+   **Not now** or denying permission sends no real coordinates.
 7. Watch the terminal for page-visit and consented-submission messages. Select
    **[02] Monitor Authorized Sessions** to view the saved-submission dashboard.
    Use **[03] Manage Saved Records** to view, export, or clear records.
 8. Select **[00] Exit** when finished. Clear the saved records after the test if
    they are no longer needed.
 
-To try the hosted Vercel sample instead, run the program and select **[05]**.
-This only opens the static site; it does not start the Kali Flask server or
-send the visitor's location to the terminal.
+To share from the Vercel page, deploy the frontend and configure the protected
+relay using the instructions in
+[frontend website/README.md](./frontend%20website/README.md). Start a session
+with **[01]**, then share the Vercel participant link printed in the terminal.
+On Vercel, the visitor must grant browser permission, review the reading, and
+then separately press **Send to Kali**. The Kali API relay must be running;
+**[05]** opens the general Vercel page but does not start the relay.
 
 ## Update an existing clone
 
@@ -111,7 +114,8 @@ python3 main.py
 - LAN HTTP can be used for page and simulated-coordinate testing, but browsers
   block real location requests on non-secure LAN pages.
 - This is a development server for local demonstrations. Do not expose it to the
-  public internet.
+  public internet. The separate token-protected relay binds to loopback on port
+  8081 and is the only service intended to be reached through a tunnel.
 
 ## Visitor flow
 

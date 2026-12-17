@@ -9,6 +9,7 @@ import pytest
 
 import generator
 import main
+import relay_server
 import server
 
 
@@ -86,6 +87,70 @@ def test_vercel_demo_menu_action_opens_hosted_site(monkeypatch):
     main.action_open_vercel_demo()
 
     assert opened == [(main.VERCEL_DEMO_URL, 2)]
+
+
+def test_vercel_demo_menu_uses_active_session_link(monkeypatch):
+    session = generator.create_session(title="Vercel Test", theme="dark", ttl_minutes=10)
+    opened = []
+    monkeypatch.setattr(
+        main.webbrowser,
+        "open",
+        lambda url, new=0: opened.append((url, new)) or True,
+    )
+    monkeypatch.setattr(main.console, "print", lambda *_args, **_kwargs: None)
+
+    main.action_open_vercel_demo()
+
+    assert opened == [
+        (
+            f"{main.VERCEL_DEMO_URL}?session={session['session_id']}"
+            f"&share={session['share_token']}",
+            2,
+        )
+    ]
+
+
+def test_relay_requires_token_and_explicit_session_share(monkeypatch):
+    session = generator.create_session(title="Relay Test", theme="dark", ttl_minutes=10)
+    token = "test-relay-token"
+    monkeypatch.setenv("HAS_WATCHING_API_TOKEN", token)
+    client = relay_server.app.test_client()
+    payload = {
+        "session_id": session["session_id"],
+        "share_token": session["share_token"],
+        "latitude": 37.7749,
+        "longitude": -122.4194,
+        "accuracy": 12.5,
+        "consent": True,
+        "share_confirmed": True,
+    }
+
+    unauthorized = client.post("/api/submit", json=payload)
+    assert unauthorized.status_code == 401
+
+    invalid_share = dict(payload, share_token="wrong-session-token")
+    invalid_share_response = client.post(
+        "/api/submit",
+        json=invalid_share,
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert invalid_share_response.status_code == 403
+
+    response = client.post(
+        "/api/submit",
+        json=payload,
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 201
+    assert response.get_json()["status"] == "recorded"
+
+    payload["share_confirmed"] = False
+    unconfirmed = client.post(
+        "/api/submit",
+        json=payload,
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert unconfirmed.status_code == 400
 
 
 def test_consent_required_and_submission_recorded():

@@ -213,6 +213,14 @@ def action_start_demo() -> None:
             )
     for url in urls:
         console.print(f"[+] Demonstration URL: {url}", style="bold green")
+    vercel_url = (
+        f"{VERCEL_DEMO_URL}?session={session['session_id']}"
+        f"&share={session['share_token']}"
+    )
+    console.print(
+        f"[*] Vercel participant link (after relay setup): {vercel_url}",
+        style="cyan",
+    )
     if audience == "local network":
         console.print(
             "[*] LAN mode is for devices on your local network only; "
@@ -374,15 +382,30 @@ def action_about() -> None:
 
 
 def action_open_vercel_demo() -> None:
-    """[05] Open the hosted frontend-only sample in the default browser."""
-    if webbrowser.open(VERCEL_DEMO_URL, new=2):
-        console.print(f"[+] Opened Vercel demo: {VERCEL_DEMO_URL}", style="green")
+    """[05] Open the Vercel demo, including the latest active session when available."""
+    sessions = [
+        session
+        for session in load_sessions().values()
+        if is_session_valid(session) and session.get("share_token")
+    ]
+    if sessions:
+        sessions.sort(key=lambda session: session.get("created_at", ""), reverse=True)
+        session = sessions[0]
+        url = (
+            f"{VERCEL_DEMO_URL}?session={session['session_id']}"
+            f"&share={session['share_token']}"
+        )
+    else:
+        url = VERCEL_DEMO_URL
+
+    if webbrowser.open(url, new=2):
+        console.print(f"[+] Opened Vercel demo: {url}", style="green")
     else:
         console.print(
             "[!] Could not open a browser automatically. Open this URL manually:",
             style="yellow",
         )
-        console.print(VERCEL_DEMO_URL, style="cyan")
+        console.print(url, style="cyan")
 
 
 def main() -> None:
