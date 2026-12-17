@@ -85,3 +85,39 @@ def test_public_data_access_blocked():
     client = server.app.test_client()
     resp = client.get("/data/locations.json")
     assert resp.status_code == 403
+
+
+def test_page_visit_is_logged_without_client_address(caplog):
+    session = generator.create_session(title="Visit Test", theme="dark", ttl_minutes=10)
+    client = server.app.test_client()
+
+    with caplog.at_level("INFO", logger="server"):
+        response = client.get(f"/?session={session['session_id']}")
+
+    assert response.status_code == 200
+    assert "VISIT" in caplog.text
+    assert session["session_id"] in caplog.text
+    assert "127.0.0.1" not in caplog.text
+
+
+def test_consented_location_is_logged_without_client_address(caplog):
+    session = generator.create_session(title="Location Test", theme="dark", ttl_minutes=10)
+    client = server.app.test_client()
+
+    with caplog.at_level("INFO", logger="server"):
+        response = client.post(
+            "/api/submit",
+            json={
+                "session_id": session["session_id"],
+                "latitude": 37.7749,
+                "longitude": -122.4194,
+                "accuracy": 12.5,
+                "consent": True,
+            },
+        )
+
+    assert response.status_code == 201
+    assert "CONSENTED_LOCATION" in caplog.text
+    assert "37.7749" in caplog.text
+    assert session["session_id"] in caplog.text
+    assert "127.0.0.1" not in caplog.text

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import csv
+import ipaddress
 import json
+import socket
 import threading
 import time
 import webbrowser
@@ -28,7 +30,6 @@ from generator import (
 )
 from server import (
     LOCATIONS_FILE,
-    build_map_urls,
     clear_locations,
     load_locations,
     run_server,
@@ -72,15 +73,10 @@ def render_banner() -> None:
 def render_menu() -> None:
     """Display the main interactive menu."""
     menu_items = [
-        ("[01]", "Generate Demonstration Website"),
-        ("[02]", "Start Local Server"),
-        ("[03]", "Monitor Authorized Sessions"),
-        ("[04]", "View Saved JSON Records"),
-        ("[05]", "Open Google Maps"),
-        ("[06]", "Open Apple Maps"),
-        ("[07]", "Export Records"),
-        ("[08]", "Clear Saved Records"),
-        ("[09]", "About This Tool"),
+        ("[01]", "Create & Start Demonstration Website"),
+        ("[02]", "Monitor Authorized Sessions"),
+        ("[03]", "Manage Saved Records"),
+        ("[04]", "About This Tool"),
         ("[00]", "Exit"),
     ]
     for code, label in menu_items:
@@ -88,64 +84,65 @@ def render_menu() -> None:
     console.print()
 
 
-def _select_record(records: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """Prompt the operator to select a saved record or use the latest one."""
-    if not records:
-        console.print("[!] No saved location records found.", style="yellow")
-        return None
-
-    latest = records[-1]
-    console.print(
-        f"[*] Latest record: Session {latest['session_id']} "
-        f"({latest['latitude']}, {latest['longitude']})",
-        style="cyan",
-    )
-    if len(records) == 1:
-        return latest
-
-    idx = IntPrompt.ask(
-        f"Enter record number (1-{len(records)})",
-        default=len(records),
-    )
-    if 1 <= idx <= len(records):
-        return records[idx - 1]
-    console.print("[-] Invalid record selection.", style="red")
-    return None
+def _lan_addresses() -> List[str]:
+    """Return non-loopback IPv4 addresses for LAN sharing."""
+    addresses = set()
+    try:
+        _, _, candidates = socket.gethostbyname_ex(socket.gethostname())
+        for address in candidates:
+            if not ipaddress.ip_address(address).is_loopback:
+                addresses.add(address)
+    except (OSError, ValueError):
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.0.2.1", 80))
+            address = probe.getsockname()[0]
+            if not ipaddress.ip_address(address).is_loopback:
+                addresses.add(address)
+    except (OSError, ValueError):
+        pass
+    return sorted(addresses)
 
 
-def action_generate_website() -> None:
-    """[01] Generate Demonstration Website."""
-    console.print("[*] Configuring educational demonstration website...", style="cyan")
+def action_start_demo() -> None:
+    """[01] Create a session and start the consent-based demonstration site."""
+    global _SERVER_THREAD, _SERVER_RUNNING
+    if _SERVER_RUNNING and _SERVER_THREAD and _SERVER_THREAD.is_alive():
+        console.print("[!] The demonstration website is already running.", style="yellow")
+        return
+
+    config = load_config()
     title = Prompt.ask(
         "Website title",
         default="Authorized Location Sharing Demonstration",
     )
     theme = Prompt.ask("Theme", choices=["dark", "light"], default="dark")
     ttl = IntPrompt.ask("Session expiration (minutes)", default=30)
+    audience = Prompt.ask(
+        "Who can access it?",
+        choices=["this computer", "local network"],
+        default="this computer",
+    )
+    host = "127.0.0.1" if audience == "this computer" else "0.0.0.0"
+    port = IntPrompt.ask("Bind port", default=int(config.get("port", 8080)))
+    use_https = Confirm.ask(
+        "Enable HTTPS? (required for browser location outside localhost)",
+        default=audience == "local network",
+    )
+    if audience == "local network" and use_https:
+        cert = Path(str(config.get("ssl_cert", "")))
+        key = Path(str(config.get("ssl_key", "")))
+        if not cert.is_file() or not key.is_file():
+            console.print(
+                "[!] LAN geolocation requires a trusted TLS certificate and key. "
+                "Configure ssl_cert and ssl_key in data/config.json, or choose "
+                "HTTP for simulated-coordinate testing only.",
+                style="yellow",
+            )
+            return
 
     session = create_session(title=title, theme=theme, ttl_minutes=ttl)
-    config = load_config()
-    scheme = "https" if config.get("use_https") else "http"
-    host = config.get("host", "127.0.0.1")
-    port = config.get("port", 8080)
-    url = f"{scheme}://{host}:{port}/?session={session['session_id']}"
-
-    console.print(f"[+] Session created: {session['session_id']}", style="green")
-    console.print(f"[*] Theme: {session['theme']} | Expires: {session['expires_at']}", style="cyan")
-    console.print(f"[+] Demonstration URL: {url}", style="bold green")
-
-
-def action_start_server() -> None:
-    """[02] Start Local Server."""
-    global _SERVER_THREAD, _SERVER_RUNNING
-    if _SERVER_RUNNING and _SERVER_THREAD and _SERVER_THREAD.is_alive():
-        console.print("[!] Local server is already running in the background.", style="yellow")
-        return
-
-    config = load_config()
-    host = Prompt.ask("Bind host", default=str(config.get("host", "127.0.0.1")))
-    port = IntPrompt.ask("Bind port", default=int(config.get("port", 8080)))
-    use_https = Confirm.ask("Enable HTTPS (for authorized non-localhost testing)?", default=False)
 
     _SERVER_THREAD = threading.Thread(
         target=run_server,
@@ -155,7 +152,38 @@ def action_start_server() -> None:
     _SERVER_THREAD.start()
     _SERVER_RUNNING = True
     scheme = "https" if use_https else "http"
-    console.print(f"[+] Server started at {scheme}://{host}:{port}", style="green")
+    console.print(f"[+] Session created: {session['session_id']}", style="green")
+    console.print(
+        f"[*] Theme: {session['theme']} | Expires: {session['expires_at']}",
+        style="cyan",
+    )
+    if audience == "this computer":
+        urls = [f"{scheme}://127.0.0.1:{port}/?session={session['session_id']}"]
+    else:
+        urls = [
+            f"{scheme}://{address}:{port}/?session={session['session_id']}"
+            for address in _lan_addresses()
+        ]
+        if not urls:
+            console.print(
+                "[!] No LAN IPv4 address was found. Check your network connection.",
+                style="yellow",
+            )
+    for url in urls:
+        console.print(f"[+] Demonstration URL: {url}", style="bold green")
+    if audience == "local network":
+        console.print(
+            "[*] LAN mode is for devices on your local network only; "
+            "do not expose this development server to the public internet.",
+            style="cyan",
+        )
+        if not use_https:
+            console.print(
+                "[!] Browser location is unavailable over LAN HTTP; use simulated coordinates.",
+                style="yellow",
+            )
+    if urls:
+        webbrowser.open(urls[0])
 
 
 def _build_dashboard_table() -> Table:
@@ -211,7 +239,7 @@ def action_monitor_sessions() -> None:
 
 
 def action_view_records() -> None:
-    """[04] View Saved JSON Records."""
+    """Display saved consented location records."""
     records = load_locations()
     if not records:
         console.print("[!] No saved JSON records found.", style="yellow")
@@ -241,25 +269,8 @@ def action_view_records() -> None:
     console.print(table)
 
 
-def action_open_maps(provider: str) -> None:
-    """[05] Open Google Maps / [06] Open Apple Maps."""
-    records = load_locations()
-    rec = _select_record(records)
-    if not rec:
-        return
-
-    google_url, apple_url = build_map_urls(float(rec["latitude"]), float(rec["longitude"]))
-    url = google_url if provider == "google" else apple_url
-    label = "Google Maps" if provider == "google" else "Apple Maps"
-
-    console.print(f"[*] {label} URL: {url}", style="cyan")
-    if Confirm.ask(f"Open {label} in default browser?", default=True):
-        webbrowser.open(url)
-        console.print(f"[+] Opened {label}.", style="green")
-
-
 def action_export_records() -> None:
-    """[07] Export Records."""
+    """Export saved records."""
     records = load_locations()
     if not records:
         console.print("[!] No records available to export.", style="yellow")
@@ -282,7 +293,7 @@ def action_export_records() -> None:
 
 
 def action_clear_records() -> None:
-    """[08] Clear Saved Records."""
+    """Clear saved records after confirmation."""
     if Confirm.ask("Clear all saved location records in data/locations.json?", default=False):
         clear_locations()
         console.print("[+] Saved location records cleared.", style="green")
@@ -290,8 +301,23 @@ def action_clear_records() -> None:
         console.print("[*] Clear operation cancelled.", style="cyan")
 
 
+def action_manage_records() -> None:
+    """[03] View, export, or clear saved records."""
+    choice = Prompt.ask(
+        "Records",
+        choices=["view", "export", "clear", "back"],
+        default="view",
+    )
+    if choice == "view":
+        action_view_records()
+    elif choice == "export":
+        action_export_records()
+    elif choice == "clear":
+        action_clear_records()
+
+
 def action_about() -> None:
-    """[09] About This Tool."""
+    """[04] About This Tool."""
     about_text = (
         "Project Name: I Was Watching On You\n"
         "Terminal Banner: HAS WATCHING\n"
@@ -299,8 +325,8 @@ def action_about() -> None:
         "Developer: Sam Nahutdo\n"
         "Tagline: Every Coordinate Tells a Story.\n"
         "Purpose: Lightweight educational geolocation and privacy research framework.\n"
-        "Security: Localhost by default, explicit participant consent, expiring sessions, "
-        "no hidden tracking."
+        "Security: Location is shared only after explicit consent, browser permission, "
+        "preview, and confirmation. No visitor IP addresses are shown in the terminal."
     )
     console.print(Panel(about_text, title="About HAS WATCHING", border_style="yellow"))
 
@@ -313,28 +339,18 @@ def main() -> None:
         choice = Prompt.ask("[bold green]HAS WATCHING >[/bold green]", default="00").strip()
 
         if choice in {"01", "1"}:
-            action_generate_website()
+            action_start_demo()
         elif choice in {"02", "2"}:
-            action_start_server()
-        elif choice in {"03", "3"}:
             action_monitor_sessions()
+        elif choice in {"03", "3"}:
+            action_manage_records()
         elif choice in {"04", "4"}:
-            action_view_records()
-        elif choice in {"05", "5"}:
-            action_open_maps("google")
-        elif choice in {"06", "6"}:
-            action_open_maps("apple")
-        elif choice in {"07", "7"}:
-            action_export_records()
-        elif choice in {"08", "8"}:
-            action_clear_records()
-        elif choice in {"09", "9"}:
             action_about()
         elif choice in {"00", "0"}:
             console.print("[*] Exiting HAS WATCHING. Goodbye.", style="cyan")
             break
         else:
-            console.print("[-] Invalid option. Please choose 00-09.", style="red")
+            console.print("[-] Invalid option. Please choose 00-04.", style="red")
 
         Prompt.ask("\nPress Enter to continue", default="")
 

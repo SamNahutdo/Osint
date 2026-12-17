@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -157,6 +158,7 @@ def index():
             404,
         )
 
+    app.logger.info("VISIT session=%s", session["session_id"])
     return render_template(
         "index.html",
         title=session["title"],
@@ -181,6 +183,13 @@ def api_submit():
         return jsonify({"error": "Session is invalid or has expired."}), 403
 
     record = record_location(validated)
+    app.logger.info(
+        "CONSENTED_LOCATION session=%s latitude=%s longitude=%s accuracy=%sm",
+        record["session_id"],
+        record["latitude"],
+        record["longitude"],
+        record["accuracy"],
+    )
     return jsonify({"status": "recorded", "record": record}), 201
 
 
@@ -204,6 +213,7 @@ def run_server(
         else:
             ssl_context = "adhoc"
 
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
     app.run(host=bind_host, port=bind_port, debug=False, use_reloader=False, ssl_context=ssl_context)
 
 
