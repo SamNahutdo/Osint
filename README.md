@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./image.png" alt="HAS WATCHING terminal interface" width="100%">
+<img src="./image/image.png" alt="HAS WATCHING terminal menu" width="100%">
 
 ## What it does
 
@@ -12,6 +12,25 @@
 | Terminal activity | Reports page visits and confirmed location submissions without displaying visitor IP addresses. |
 | Session dashboard | Shows authorized submissions and session status in the terminal. |
 | Saved records | Stores consented submissions locally and supports viewing, exporting, or clearing them. |
+
+## Main menu guide
+
+| Menu option | What it does |
+| --- | --- |
+| **[01] Create & Start Demonstration Website** | Starts the Flask demo on Kali. Choose **this computer** to use `localhost` on Kali only. Choosing **local network** makes it reachable to devices on your LAN; it is still not the Vercel site. |
+| **[02] Monitor Authorized Sessions** | Opens the live terminal dashboard for sessions and location submissions received by the Kali Flask demo. |
+| **[03] Manage Saved Records** | View, export, or clear records saved by the Kali Flask demo. Clearing asks for confirmation. |
+| **[04] About This Tool** | Shows a short description and privacy note. The full usage instructions are in this README. |
+| **[05] Open Vercel Location Demo** | Opens the hosted site at [dendejsds.vercel.app](https://dendejsds.vercel.app/). It uses Vercel's HTTPS and does not require the Kali localhost server. The current static sample displays location only in the visitor's browser; it does **not** send it to Kali or appear in options 02/03. |
+| **[00] Exit** | Closes the terminal menu. |
+
+### Location example
+
+This screenshot is an example of the Kali terminal dashboard showing location
+records submitted to the Flask demo after the visitor's consent flow. It is not
+a screenshot of the Vercel static sample.
+
+<img src="./image/sample.png" alt="Example Kali terminal dashboard showing consented location records" width="100%">
 
 ## Run it
 
@@ -33,37 +52,36 @@ pip install -r requirements.txt
 python main.py
 ```
 
-## How to use it
+## How to use the localhost demo
 
 1. Start the program with `python3 main.py` (or `python main.py` on Windows).
 2. Select **[01] Create & Start Demonstration Website**.
-3. Enter a page title, theme, and session duration. Choose **this computer** for
-   a local test or **local network** to share it with devices on the same
-   Wi-Fi/LAN.
-4. Choose a port and whether to enable HTTPS. For LAN HTTPS, enter the paths to
-   an existing trusted certificate and matching private key when prompted. The
-   app validates them and uses them for this run without saving the paths. It
-   then opens the page in the operator's browser and prints the session URL in
-   the terminal. Share that URL only with participants who agreed to the test.
-5. On a participant's device, open the URL and read the consent dialog. Choose
+3. Enter a page title, theme, and session duration. Select **this computer** to
+   bind the site to `127.0.0.1` (localhost), so it is available only on Kali.
+4. Choose a port. For localhost, leave HTTPS off: browsers treat `localhost` as
+   a secure context for location, so a TLS certificate is not needed. The
+   program opens the page in Kali's browser and prints the session URL.
+5. To test from other devices on your Wi-Fi/LAN, select **local network** instead.
+   This is not localhost-only. For real browser geolocation over the LAN, enable
+   HTTPS and provide an existing trusted certificate and matching private key
+   when prompted. The app validates and uses them for that run without saving
+   the paths. Without a trusted certificate, use HTTP for simulated-coordinate
+   testing only. Share the URL only with participants who agreed to the test.
+6. On a participant's device, open the URL and read the consent dialog. Choose
    **Allow location** to open the browser's native permission prompt; choosing
    **Allow** there sends the one-time location immediately. If permission was
    already granted, the browser may skip its prompt and share after this choice.
    **Not now** sends nothing, and **Use simulated data** shares only sample
    coordinates.
-6. Watch the terminal for page-visit and consented-submission messages. Select
+7. Watch the terminal for page-visit and consented-submission messages. Select
    **[02] Monitor Authorized Sessions** to view the saved-submission dashboard.
    Use **[03] Manage Saved Records** to view, export, or clear records.
-   **[05] Open Vercel Location Demo** opens the hosted static sample in your
-   default browser; that sample displays location only in the visitor's browser
-   and does not send it to the Kali terminal.
-7. Select **[00] Exit** when finished. Clear the saved records after the test if
+8. Select **[00] Exit** when finished. Clear the saved records after the test if
    they are no longer needed.
 
-The certificate must be trusted by participant devices and valid for the LAN
-hostname or IP address. If you do not have a trusted certificate and key, use
-HTTP with simulated coordinates for LAN tests; the app does not generate or
-install certificates.
+To try the hosted Vercel sample instead, run the program and select **[05]**.
+This only opens the static site; it does not start the Kali Flask server or
+send the visitor's location to the terminal.
 
 ## Update an existing clone
 
