@@ -87,6 +87,20 @@ def test_public_data_access_blocked():
     assert resp.status_code == 403
 
 
+def test_location_page_discloses_immediate_share_after_permission():
+    session = generator.create_session(title="Auto Share Test", theme="dark", ttl_minutes=10)
+    client = server.app.test_client()
+
+    response = client.get(f"/?session={session['session_id']}")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "not collected just because you open this page" in html
+    assert "Allow &amp; Share My Location" in html
+    assert "sent to the session operator immediately" in html
+    assert 'id="preview-panel"' not in html
+
+
 def test_page_visit_is_logged_without_client_address(caplog):
     session = generator.create_session(title="Visit Test", theme="dark", ttl_minutes=10)
     client = server.app.test_client()

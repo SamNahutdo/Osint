@@ -2,41 +2,13 @@
 
 <img src="./image.png" alt="HAS WATCHING terminal interface" width="100%">
 
-# HAS WATCHING
-
-### I Was Watching On You
-
-**Consent-based geolocation and privacy demonstrations**
-
-Educational use only · Kali Linux · Ubuntu · Windows
-
-</div>
-
-> **Consent comes first.** This project does not collect a visitor's location just
-> because they open the page. A visitor must opt in, grant browser permission,
-> review the location preview, and confirm sharing.
-
-## Terminal preview
-
-```text
-$ python3 main.py
-
-  [01] Create & Start Demonstration Website
-  [02] Monitor Authorized Sessions
-  [03] Manage Saved Records
-  [04] About This Tool
-  [00] Exit
-
-  HAS WATCHING >
-```
-
 ## What it does
 
 | Feature | Description |
 | --- | --- |
 | Demonstration website | Creates a responsive, expiring page with a dark or light theme. |
-| Voluntary location test | Requests browser location only after the visitor opts in; shows a preview before submission. |
-| Simulation mode | Lets you test the flow with sample coordinates instead of a real location. |
+| Voluntary location test | Sends a one-time browser location only after the visitor clicks the share button and grants browser permission. |
+| Simulation mode | Shares sample coordinates instead of requesting the visitor's real location. |
 | Terminal activity | Reports page visits and confirmed location submissions without displaying visitor IP addresses. |
 | Session dashboard | Shows authorized submissions and session status in the terminal. |
 | Saved records | Stores consented submissions locally and supports viewing, exporting, or clearing them. |
@@ -71,10 +43,10 @@ python main.py
 4. Choose a port and whether to enable HTTPS. The program opens the page in the
    operator's browser and prints the session URL in the terminal. In LAN mode,
    share that URL only with participants who have agreed to the test.
-5. On a participant's device, open the URL and read the consent notice. They can
-   select simulated coordinates, or opt in to a real location request, grant
-   browser permission, review the preview, and press **Confirm & Share
-   Location**.
+5. On a participant's device, open the URL and read the consent notice. For a
+   real location, they click **Allow & Share My Location** and grant the browser
+   request; the location is then submitted immediately. To avoid sharing real
+   coordinates, they can click **Share Simulated Coordinates** instead.
 6. Watch the terminal for page-visit and consented-submission messages. Select
    **[02] Monitor Authorized Sessions** to view the saved-submission dashboard.
    Use **[03] Manage Saved Records** to view, export, or clear records.
@@ -117,13 +89,14 @@ python3 main.py
 
 ## Visitor flow
 
-1. The visitor sees what information the demonstration will save.
-2. They check the consent box and choose whether to request real or simulated
-   coordinates.
-3. If they choose real coordinates, the browser asks for location permission.
-4. They review the location preview and explicitly confirm submission.
-5. The terminal reports the confirmed submission. Records are stored on the
-   demonstration host in `data/locations.json`.
+1. The visitor reads what data will be saved and who can see it.
+2. To share real coordinates, they click **Allow & Share My Location**. The
+   browser prompts for permission; granting it sends the one-time location
+   immediately. Denying permission sends no real coordinates.
+3. Alternatively, clicking **Share Simulated Coordinates** submits sample data
+   without requesting browser location.
+4. The terminal reports the submission. Records are stored on the demonstration
+   host in `data/locations.json`.
 
 Page visits are logged without displaying client IP addresses. Location records
 remain on the host until cleared; use **Manage Saved Records** after testing to

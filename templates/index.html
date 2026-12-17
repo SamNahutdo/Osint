@@ -26,49 +26,32 @@
         <strong>I Was Watching On You (HAS WATCHING)</strong>.
       </p>
       <ul>
-        <li>Your browser will <strong>not</strong> share your location automatically.</li>
-        <li>Your coordinates are only transmitted if you explicitly grant browser permission, preview them below, and click <strong>Confirm &amp; Share Location</strong>.</li>
+        <li>Your location is not collected just because you open this page.</li>
+        <li>If you click <strong>Allow &amp; Share My Location</strong> and grant browser permission, your one-time location is sent to the session operator immediately. There is no separate preview or confirmation step.</li>
+        <li>To avoid sharing your real location, choose <strong>Share Simulated Coordinates</strong>; this sends sample coordinates instead.</li>
         <li>Shared data (latitude, longitude, accuracy, timestamp, and consent status) will be saved on the demonstration host and visible to the session operator.</li>
-        <li>Browser geolocation works only on localhost or a trusted HTTPS connection. The operator should delete saved records when the demonstration is finished.</li>
+        <li>You can deny the browser request or leave this page at any time. Browser geolocation works only on localhost or a trusted HTTPS connection. The operator should delete saved records when the demonstration is finished.</li>
       </ul>
-
-      <label class="consent-checkbox">
-        <input type="checkbox" id="consent-check" />
-        <span>I understand and explicitly consent to share my one-time location with the session operator.</span>
-      </label>
     </section>
 
     <section class="card action-card">
-      <h2>Step 1: Preview Location</h2>
+      <h2>Share a One-Time Location</h2>
       <div class="button-row">
-        <button type="button" id="btn-get-location" class="btn btn-primary" disabled>
-          Request Browser Location
+        <button type="button" id="btn-get-location" class="btn btn-primary">
+          Allow &amp; Share My Location
         </button>
-        <button type="button" id="btn-simulate" class="btn btn-secondary" disabled>
-          Use Simulated Coordinates
+        <button type="button" id="btn-simulate" class="btn btn-secondary">
+          Share Simulated Coordinates
         </button>
       </div>
 
       <div id="status-box" class="status-box info" role="status">
-        [*] Check the consent box above to enable location preview.
-      </div>
-
-      <div id="preview-panel" class="preview-panel hidden">
-        <h3>Step 2: Review Before Submission</h3>
-        <dl class="coord-grid">
-          <div><dt>Latitude</dt><dd id="prev-lat">-</dd></div>
-          <div><dt>Longitude</dt><dd id="prev-lon">-</dd></div>
-          <div><dt>Accuracy</dt><dd id="prev-acc">-</dd></div>
-          <div><dt>Source</dt><dd id="prev-src">-</dd></div>
-        </dl>
-        <button type="button" id="btn-submit" class="btn btn-confirm">
-          Confirm &amp; Share Location
-        </button>
+        [*] Choose an option. Real coordinates are sent only after you grant browser permission.
       </div>
 
       <div id="result-panel" class="result-panel hidden">
         <h3>Submission Complete</h3>
-        <p>Your one-time authorized location has been recorded for this session.</p>
+        <p>Your one-time location has been recorded for this session.</p>
       </div>
     </section>
   </main>
