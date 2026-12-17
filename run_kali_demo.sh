@@ -64,7 +64,19 @@ for _ in {1..60}; do
     if curl --silent --fail --max-time 1 \
         http://127.0.0.1:4040/api/endpoints \
         --output "$NGROK_API_RESPONSE"; then
-        PUBLIC_URL="$("$PYTHON" -c 'import json,sys; endpoints=json.load(sys.stdin).get("endpoints", []); print(next((endpoint.get("public_url", "") for endpoint in endpoints if endpoint.get("public_url", "").startswith("https://")), ""))' < "$NGROK_API_RESPONSE" 2>/dev/null || true)"
+        PUBLIC_URL="$(
+            "$PYTHON" -c '
+import json
+import sys
+
+endpoints = json.load(sys.stdin).get("endpoints", [])
+for endpoint in endpoints:
+    url = endpoint.get("url") or endpoint.get("public_url", "")
+    if url.startswith("https://"):
+        print(url)
+        break
+' < "$NGROK_API_RESPONSE" 2>/dev/null || true
+        )"
     fi
     if [[ -n "$PUBLIC_URL" ]]; then
         break
