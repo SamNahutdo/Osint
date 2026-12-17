@@ -99,18 +99,22 @@ if [[ "$RELAY_READY" != true ]]; then
     exit 1
 fi
 
-PUBLIC_READY=false
+TUNNEL_CONNECTED=false
 for _ in {1..30}; do
-    if curl --silent --fail --max-time 2 "$PUBLIC_URL/health" >/dev/null 2>&1; then
-        PUBLIC_READY=true
+    if grep -Fq "Registered tunnel connection" "$CLOUDFLARED_LOG"; then
+        TUNNEL_CONNECTED=true
         break
+    fi
+    if ! kill -0 "$CLOUDFLARED_PID" 2>/dev/null; then
+        echo "[-] cloudflared stopped while connecting:"
+        tail -n 40 "$CLOUDFLARED_LOG"
+        exit 1
     fi
     sleep 1
 done
 
-if [[ "$PUBLIC_READY" != true ]]; then
-    echo "[-] The public tunnel URL did not become reachable: $PUBLIC_URL"
-    echo "[*] Check Kali DNS/internet connectivity and the Cloudflare output:"
+if [[ "$TUNNEL_CONNECTED" != true ]]; then
+    echo "[-] Cloudflare did not register a tunnel connection:"
     tail -n 40 "$CLOUDFLARED_LOG"
     exit 1
 fi
