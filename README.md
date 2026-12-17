@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./image.png" alt="HAS WATCHING terminal interface" width="100%">
+
 # HAS WATCHING
 
 ### I Was Watching On You
