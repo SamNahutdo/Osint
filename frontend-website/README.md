@@ -8,7 +8,7 @@ server environment variables and is not included in browser code.
 ## Deploy to Vercel
 
 1. Import this repository as a **new Vercel project**.
-2. Set **Root Directory** to `frontend website`.
+2. Set **Root Directory** to `frontend-website`.
 3. Use the **Other** framework preset. Leave the build command empty and use
    `.` as the output directory if Vercel asks for one.
 4. Add these environment variables in the Vercel project settings:

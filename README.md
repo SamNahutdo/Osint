@@ -80,7 +80,7 @@ python main.py
 
 To share from the Vercel page, deploy the frontend and configure the protected
 relay using the instructions in
-[frontend website/README.md](./frontend%20website/README.md). Start a session
+[frontend-website/README.md](./frontend-website/README.md). Start a session
 with **[01]**, then share the Vercel participant link printed in the terminal.
 On Vercel, the visitor must grant browser permission, review the reading, and
 then separately press **Send to Kali**. The Kali API relay must be running;
