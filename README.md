@@ -1,23 +1,47 @@
-# I Was Watching On You (`HAS WATCHING`)
+<div align="center">
 
-**Version:** 1.0.0  
-**Developer:** Sam Nahutdo  
-**Tagline:** Every Coordinate Tells a Story.  
-**Platform:** Kali Linux (compatible with Ubuntu and Windows)
+# HAS WATCHING
 
-A lightweight, terminal-based educational geolocation and privacy research framework.
+### I Was Watching On You
 
-## Features
+**Consent-based geolocation and privacy demonstrations**
 
-- **Terminal Interface:** Built with `pyfiglet` and `rich`, featuring the `HAS WATCHING` banner and a compact menu for starting the website, monitoring sessions, managing records, and viewing project information.
-- **Website Generator:** Creates expiring, consent-first demonstration pages with customizable title, dark/light theme, and responsive layout.
-- **Geolocation Demonstration:** Supports both voluntary one-time browser Geolocation API requests (with preview and explicit confirmation) and simulated coordinates.
-- **Map Integration:** Saves Google Maps and Apple Maps links with each consented record.
-- **Protected JSON Storage:** Stores records in `data/locations.json`, sessions in `data/sessions.json`, and settings in `data/config.json`, with `/data/*` blocked from public HTTP access.
-- **Terminal Activity:** Logs demonstration-page visits and consented location submissions without displaying visitor IP addresses.
-- **Live Terminal Dashboard:** Displays incoming authorized submissions, accuracy, session status, map availability, and JSON storage status in real time.
+Educational use only · Kali Linux · Ubuntu · Windows
 
-## Installation (Kali Linux / Ubuntu)
+</div>
+
+> **Consent comes first.** This project does not collect a visitor's location just
+> because they open the page. A visitor must opt in, grant browser permission,
+> review the location preview, and confirm sharing.
+
+## Terminal preview
+
+```text
+$ python3 main.py
+
+  [01] Create & Start Demonstration Website
+  [02] Monitor Authorized Sessions
+  [03] Manage Saved Records
+  [04] About This Tool
+  [00] Exit
+
+  HAS WATCHING >
+```
+
+## What it does
+
+| Feature | Description |
+| --- | --- |
+| Demonstration website | Creates a responsive, expiring page with a dark or light theme. |
+| Voluntary location test | Requests browser location only after the visitor opts in; shows a preview before submission. |
+| Simulation mode | Lets you test the flow with sample coordinates instead of a real location. |
+| Terminal activity | Reports page visits and confirmed location submissions without displaying visitor IP addresses. |
+| Session dashboard | Shows authorized submissions and session status in the terminal. |
+| Saved records | Stores consented submissions locally and supports viewing, exporting, or clearing them. |
+
+## Run it
+
+### Kali Linux / Ubuntu
 
 ```bash
 chmod +x install.sh
@@ -26,7 +50,7 @@ source .venv/bin/activate
 python3 main.py
 ```
 
-## Windows Quick Start
+### Windows
 
 ```powershell
 python -m venv .venv
@@ -35,11 +59,55 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Choose **local network** when starting the website to make it reachable by devices on the same network. This development server is not intended for public-internet exposure. Browsers allow location requests only on localhost or a trusted HTTPS origin; for LAN geolocation testing, configure a certificate trusted by the participating devices in `data/config.json` (`ssl_cert` and `ssl_key`). The certificate must be valid for the LAN hostname or IP address. If you choose HTTP, use simulated coordinates; browsers block location access on non-secure LAN pages.
+Choose **Create & Start Demonstration Website** from the menu. Use **this
+computer** for a local test, or **local network** to share the page with devices
+on the same Wi-Fi/LAN.
 
-The terminal reports a page visit when the page loads. Coordinates are reported and saved only after the visitor checks the consent box, grants browser permission, reviews the preview, and confirms sharing. Delete saved records after the demonstration using **Manage Saved Records**.
+## Update an existing clone
 
-## Running Tests
+To download updates that have been pushed to GitHub, open a terminal in the
+cloned repository and run:
+
+```bash
+git status
+git pull --ff-only origin main
+```
+
+Save or stash any local changes before pulling. If an update changes Python
+dependencies, refresh the virtual environment and restart the app:
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 main.py
+```
+
+## Location and network requirements
+
+- Browsers allow location requests on `localhost` or a **trusted HTTPS** origin.
+- For real geolocation over a LAN, configure a certificate trusted by the
+  participating devices in `data/config.json` using `ssl_cert` and `ssl_key`.
+  The certificate must be valid for the LAN hostname or IP address.
+- LAN HTTP can be used for page and simulated-coordinate testing, but browsers
+  block real location requests on non-secure LAN pages.
+- This is a development server for local demonstrations. Do not expose it to the
+  public internet.
+
+## Visitor flow
+
+1. The visitor sees what information the demonstration will save.
+2. They check the consent box and choose whether to request real or simulated
+   coordinates.
+3. If they choose real coordinates, the browser asks for location permission.
+4. They review the location preview and explicitly confirm submission.
+5. The terminal reports the confirmed submission. Records are stored on the
+   demonstration host in `data/locations.json`.
+
+Page visits are logged without displaying client IP addresses. Location records
+remain on the host until cleared; use **Manage Saved Records** after testing to
+remove them.
+
+## Tests
 
 ```bash
 pytest -v
