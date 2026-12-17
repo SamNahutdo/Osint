@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import ipaddress
 import json
+import os
 import socket
 import ssl
 import threading
@@ -39,9 +40,6 @@ from server import (
 console = Console()
 _SERVER_THREAD: Optional[threading.Thread] = None
 _SERVER_RUNNING = False
-VERCEL_DEMO_URL = "https://dendejsds.vercel.app/"
-
-
 def render_banner() -> None:
     """Render the Hound-inspired HAS WATCHING ASCII banner."""
     console.clear()
@@ -79,7 +77,7 @@ def render_menu() -> None:
         ("[02]", "Monitor Authorized Sessions"),
         ("[03]", "Manage Saved Records"),
         ("[04]", "About This Tool"),
-        ("[05]", "Open Vercel Location Demo"),
+        ("[05]", "Open Public Location Demo"),
         ("[00]", "Exit"),
     ]
     for code, label in menu_items:
@@ -213,14 +211,6 @@ def action_start_demo() -> None:
             )
     for url in urls:
         console.print(f"[+] Demonstration URL: {url}", style="bold green")
-    vercel_url = (
-        f"{VERCEL_DEMO_URL}?session={session['session_id']}"
-        f"&share={session['share_token']}"
-    )
-    console.print(
-        f"[*] Vercel participant link (after relay setup): {vercel_url}",
-        style="cyan",
-    )
     if audience == "local network":
         console.print(
             "[*] LAN mode is for devices on your local network only; "
@@ -381,8 +371,16 @@ def action_about() -> None:
     console.print(Panel(about_text, title="About HAS WATCHING", border_style="yellow"))
 
 
-def action_open_vercel_demo() -> None:
-    """[05] Open Vercel with an active session-specific sharing link."""
+def action_open_public_demo() -> None:
+    """[05] Open the active session on the public Kali-hosted demo."""
+    public_url = os.environ.get("HAS_WATCHING_PUBLIC_URL", "").rstrip("/")
+    if not public_url:
+        console.print(
+            "[!] Start the public demo with: bash run_kali_demo.sh",
+            style="yellow",
+        )
+        return
+
     sessions = [
         session
         for session in load_sessions().values()
@@ -393,23 +391,23 @@ def action_open_vercel_demo() -> None:
         session = sessions[0]
     else:
         session = create_session(
-            title="Vercel Location Sharing Demonstration",
+            title="Public Location Sharing Demonstration",
             theme="light",
             ttl_minutes=30,
         )
         console.print(
-            f"[+] Created Vercel session {session['session_id']} "
+            f"[+] Created public demo session {session['session_id']} "
             f"(expires {session['expires_at']}).",
             style="green",
         )
 
     url = (
-        f"{VERCEL_DEMO_URL}?session={session['session_id']}"
+        f"{public_url}/?session={session['session_id']}"
         f"&share={session['share_token']}"
     )
 
     if webbrowser.open(url, new=2):
-        console.print(f"[+] Opened session-specific Vercel demo: {url}", style="green")
+        console.print(f"[+] Opened session-specific public demo: {url}", style="green")
     else:
         console.print(
             "[!] Could not open a browser automatically. Open this URL manually:",
@@ -434,7 +432,7 @@ def main() -> None:
         elif choice in {"04", "4"}:
             action_about()
         elif choice in {"05", "5"}:
-            action_open_vercel_demo()
+            action_open_public_demo()
         elif choice in {"00", "0"}:
             console.print("[*] Exiting HAS WATCHING. Goodbye.", style="cyan")
             break

@@ -16,6 +16,8 @@ import server
 @pytest.fixture(autouse=True)
 def isolated_data_dir(tmp_path, monkeypatch):
     """Isolate JSON storage to a temporary directory for each test."""
+    monkeypatch.delenv("HAS_WATCHING_API_TOKEN", raising=False)
+    monkeypatch.delenv("HAS_WATCHING_PUBLIC_URL", raising=False)
     data_dir = tmp_path / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     sessions_file = data_dir / "sessions.json"
@@ -75,8 +77,25 @@ def test_tls_paths_are_prompted_and_validated_for_current_run(tmp_path, monkeypa
     assert config == {"ssl_cert": "", "ssl_key": ""}
 
 
-def test_vercel_demo_menu_creates_session_link_when_none_is_active(monkeypatch):
+def test_public_demo_menu_requires_the_launcher_url(monkeypatch):
+    printed = []
+    monkeypatch.delenv("HAS_WATCHING_PUBLIC_URL", raising=False)
+    monkeypatch.setattr(
+        main.console,
+        "print",
+        lambda message, **_kwargs: printed.append(message),
+    )
+
+    main.action_open_public_demo()
+
+    assert printed == ["[!] Start the public demo with: bash run_kali_demo.sh"]
+    assert generator.load_sessions() == {}
+
+
+def test_public_demo_menu_creates_session_link_when_none_is_active(monkeypatch):
     opened = []
+    public_url = "https://demo.trycloudflare.com"
+    monkeypatch.setenv("HAS_WATCHING_PUBLIC_URL", public_url)
     monkeypatch.setattr(
         main.webbrowser,
         "open",
@@ -84,20 +103,22 @@ def test_vercel_demo_menu_creates_session_link_when_none_is_active(monkeypatch):
     )
     monkeypatch.setattr(main.console, "print", lambda *_args, **_kwargs: None)
 
-    main.action_open_vercel_demo()
+    main.action_open_public_demo()
 
     session = next(iter(generator.load_sessions().values()))
     assert opened == [
         (
-            f"{main.VERCEL_DEMO_URL}?session={session['session_id']}"
+            f"{public_url}/?session={session['session_id']}"
             f"&share={session['share_token']}",
             2,
         )
     ]
 
 
-def test_vercel_demo_menu_uses_active_session_link(monkeypatch):
-    session = generator.create_session(title="Vercel Test", theme="dark", ttl_minutes=10)
+def test_public_demo_menu_uses_active_session_link(monkeypatch):
+    public_url = "https://demo.trycloudflare.com"
+    monkeypatch.setenv("HAS_WATCHING_PUBLIC_URL", public_url)
+    session = generator.create_session(title="Public Test", theme="dark", ttl_minutes=10)
     opened = []
     monkeypatch.setattr(
         main.webbrowser,
@@ -106,11 +127,11 @@ def test_vercel_demo_menu_uses_active_session_link(monkeypatch):
     )
     monkeypatch.setattr(main.console, "print", lambda *_args, **_kwargs: None)
 
-    main.action_open_vercel_demo()
+    main.action_open_public_demo()
 
     assert opened == [
         (
-            f"{main.VERCEL_DEMO_URL}?session={session['session_id']}"
+            f"{public_url}/?session={session['session_id']}"
             f"&share={session['share_token']}",
             2,
         )
@@ -158,6 +179,50 @@ def test_relay_requires_token_and_explicit_session_share(monkeypatch):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert unconfirmed.status_code == 400
+
+
+def test_relay_accepts_same_origin_submission_with_session_share_token(monkeypatch):
+    session = generator.create_session(title="Direct Demo Test", theme="dark", ttl_minutes=10)
+    public_url = "https://demo.trycloudflare.com"
+    monkeypatch.setenv("HAS_WATCHING_PUBLIC_URL", public_url)
+    client = relay_server.app.test_client()
+    payload = {
+        "session_id": session["session_id"],
+        "share_token": session["share_token"],
+        "latitude": 37.7749,
+        "longitude": -122.4194,
+        "accuracy": 12.5,
+        "consent": True,
+        "share_confirmed": True,
+    }
+
+    accepted = client.post(
+        "/api/submit",
+        json=payload,
+        headers={"Origin": public_url},
+    )
+    cross_origin = client.post(
+        "/api/submit",
+        json=payload,
+        headers={"Origin": "https://other.example"},
+    )
+
+    assert accepted.status_code == 201
+    assert accepted.get_json()["status"] == "recorded"
+    assert cross_origin.status_code == 401
+
+
+def test_public_demo_serves_page_and_only_expected_assets():
+    client = relay_server.app.test_client()
+
+    page = client.get("/")
+    script = client.get("/app.js")
+    blocked_api_source = client.get("/api/submit.js")
+
+    assert page.status_code == 200
+    assert 'id="consent-dialog"' in page.get_data(as_text=True)
+    assert script.status_code == 200
+    assert blocked_api_source.status_code == 404
 
 
 def test_consent_required_and_submission_recorded():

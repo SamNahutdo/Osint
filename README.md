@@ -17,18 +17,18 @@
 
 | Menu option | What it does |
 | --- | --- |
-| **[01] Create & Start Demonstration Website** | Starts the Flask demo on Kali. Choose **this computer** to use `localhost` on Kali only. Choosing **local network** makes it reachable to devices on your LAN; it is still not the Vercel site. |
+| **[01] Create & Start Demonstration Website** | Starts the local Flask demo on Kali. Choose **this computer** for localhost or **local network** for devices on the same LAN. |
 | **[02] Monitor Authorized Sessions** | Opens the live terminal dashboard for sessions and location submissions received by the Kali Flask demo. |
 | **[03] Manage Saved Records** | View, export, or clear records saved by the Kali Flask demo. Clearing asks for confirmation. |
 | **[04] About This Tool** | Shows a short description and privacy note. The full usage instructions are in this README. |
-| **[05] Open Vercel Location Demo** | Creates or reuses a session and opens its Vercel participant link. After the visitor chooses **Allow location** and grants browser permission, the one-time location is sent to Kali. |
+| **[05] Open Public Location Demo** | Opens the session-specific public link provided by `run_kali_demo.sh`. After the visitor chooses **Allow location** and grants browser permission, the one-time location is sent to Kali. |
 | **[00] Exit** | Closes the terminal menu. |
 
 ### Location example
 
 This screenshot is an example of the Kali terminal dashboard showing location
 records submitted to the Flask demo after the visitor's consent flow. It is not
-a screenshot of the Vercel webpage.
+a screenshot of the public participant webpage.
 <!--
 <img src="./image/sample.png" alt="Example Kali terminal dashboard showing consented location records" width="100%">
 -->
@@ -39,9 +39,12 @@ a screenshot of the Vercel webpage.
 ```bash
 chmod +x install.sh
 ./install.sh
-source .venv/bin/activate
-python3 main.py
+bash run_kali_demo.sh
 ```
+
+Install `cloudflared` separately if it is not already available. The launcher
+starts the public demo, relay, and temporary Cloudflare Quick Tunnel from one
+terminal. Keep that terminal open while testing.
 
 ### Windows
 
@@ -78,13 +81,12 @@ python main.py
 8. Select **[00] Exit** when finished. Clear the saved records after the test if
    they are no longer needed.
 
-To share from the Vercel page, deploy the frontend and configure the protected
-relay using the instructions in
-[frontend-website/README.md](./frontend-website/README.md). Start a session
-with **[05]** and share the session-specific Vercel link printed in the
-terminal. The visitor sees a clear disclosure, chooses **Allow location**, and
-grants the browser permission; that action sends one location to Kali. The
-Kali API relay and tunnel must be running.
+To share publicly from Kali, start `bash run_kali_demo.sh`, then select **[05]**
+and share the session-specific link printed in the terminal with an intended
+participant. The visitor sees a disclosure, chooses **Allow location**, and
+grants browser permission; that action sends one location to Kali. The public
+link changes when the launcher restarts, so share the new link each time. This
+path does not require Vercel or a Cloudflare-managed domain.
 
 ## Update an existing clone
 
@@ -113,9 +115,9 @@ python3 main.py
   The certificate must be valid for the LAN hostname or IP address.
 - LAN HTTP can be used for page and simulated-coordinate testing, but browsers
   block real location requests on non-secure LAN pages.
-- This is a development server for local demonstrations. Do not expose it to the
-  public internet. The separate token-protected relay binds to loopback on port
-  8081 and is the only service intended to be reached through a tunnel.
+- The public launcher binds the consent-based website and relay to loopback on
+  port 8081 and exposes that service through Cloudflare Quick Tunnel. Do not
+  expose the Flask development server on port 8080 to the public internet.
 
 ## Visitor flow
 
