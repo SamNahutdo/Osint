@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>HAS WATCHING | Location Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="HAS WATCHING home">HAS <span>WATCHING</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#demo">Demo</a>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero">
+        <div class="landscape" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="ridge ridge-back"></div>
+          <div class="ridge ridge-front"></div>
+          <div class="land-label">BROWSER GEOLOCATION · EDUCATIONAL DEMO</div>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">A PRIVATE, ONE-TIME TEST</p>
+          <h1>Your location.<br>Your choice.</h1>
+          <p>Explore how browser location permission works. Nothing is uploaded or saved by this sample site.</p>
+        </div>
+      </section>
+
+      <section id="privacy" class="info-panel">
+        <p class="eyebrow">BEFORE YOU CONTINUE</p>
+        <h2>What this demo does</h2>
+        <p>
+          If you choose <strong>Allow location</strong>, your browser asks for
+          permission. After you allow it, this page displays one location
+          reading in your browser. The coordinates are not sent to a server,
+          stored, or shown to the site owner.
+        </p>
+        <p>
+          You can choose <strong>Not now</strong> or deny the browser prompt.
+          Either choice shares no real location.
+        </p>
+      </section>
+
+      <section id="demo" class="demo-panel" aria-labelledby="demo-heading">
+        <p class="eyebrow">LOCATION TEST</p>
+        <h2 id="demo-heading">Try it when you're ready</h2>
+        <p>The browser controls its own permission prompt. This page cannot override your choice.</p>
+        <div class="button-row">
+          <button type="button" id="btn-request" class="button button-primary">Request location</button>
+          <button type="button" id="btn-sample" class="button button-outline">Show sample coordinates</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">
+          No location has been requested.
+        </p>
+        <dl id="location-result" class="location-result" hidden>
+          <div><dt>Latitude</dt><dd id="latitude">—</dd></div>
+          <div><dt>Longitude</dt><dd id="longitude">—</dd></div>
+          <div><dt>Accuracy</dt><dd id="accuracy">—</dd></div>
+          <div><dt>Source</dt><dd id="source">—</dd></div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      HAS WATCHING <span>·</span> Browser-only educational demonstration
+    </footer>
+  </div>
+
+  <dialog id="consent-dialog" class="consent-dialog" aria-labelledby="dialog-heading">
+    <div class="consent-card">
+      <p class="eyebrow">LOCATION PERMISSION</p>
+      <h2 id="dialog-heading">We respect your privacy</h2>
+      <p>
+        Choose <strong>Allow location</strong> to open your browser's permission
+        prompt. If you allow it there, one location reading will appear on this
+        page only. It will not be uploaded.
+      </p>
+      <p class="dialog-note">
+        Choose <strong>Not now</strong> to continue without requesting your
+        location.
+      </p>
+      <div class="dialog-actions">
+        <button type="button" id="btn-dialog-not-now" class="button button-outline">Not now</button>
+        <button type="button" id="btn-dialog-allow" class="button button-primary">Allow location</button>
+      </div>
+      <p class="dialog-footnote">The browser, not this website, displays and controls its permission prompt.</p>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>
