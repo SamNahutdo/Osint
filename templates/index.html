@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} | HAS WATCHING</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="card header-card">
+      <div class="badge">EDUCATIONAL GEOLOCATION &amp; PRIVACY DEMONSTRATION</div>
+      <h1>{{ title }}</h1>
+      <p class="subtitle">
+        Operated by <strong>{{ operator }}</strong> &bull; Session ID: <code>{{ session_id }}</code>
+      </p>
+      <p class="expiry">
+        Session expires at: <span id="expires-at">{{ expires_at }}</span>
+      </p>
+    </header>
+
+    <section class="card notice-card" aria-labelledby="consent-heading">
+      <h2 id="consent-heading">Informed Consent Notice</h2>
+      <p>
+        This page is part of an authorized educational demonstration using
+        <strong>I Was Watching On You (HAS WATCHING)</strong>.
+      </p>
+      <ul>
+        <li>Your browser will <strong>not</strong> share your location automatically.</li>
+        <li>Your coordinates are only transmitted if you explicitly grant browser permission, preview them below, and click <strong>Confirm &amp; Share Location</strong>.</li>
+        <li>Shared data (latitude, longitude, accuracy, timestamp, and consent status) will be visible to the session operator.</li>
+      </ul>
+
+      <label class="consent-checkbox">
+        <input type="checkbox" id="consent-check" />
+        <span>I understand and explicitly consent to share my one-time location with the session operator.</span>
+      </label>
+    </section>
+
+    <section class="card action-card">
+      <h2>Step 1: Preview Location</h2>
+      <div class="button-row">
+        <button type="button" id="btn-get-location" class="btn btn-primary" disabled>
+          Request Browser Location
+        </button>
+        <button type="button" id="btn-simulate" class="btn btn-secondary" disabled>
+          Use Simulated Coordinates
+        </button>
+      </div>
+
+      <div id="status-box" class="status-box info" role="status">
+        [*] Check the consent box above to enable location preview.
+      </div>
+
+      <div id="preview-panel" class="preview-panel hidden">
+        <h3>Step 2: Review Before Submission</h3>
+        <dl class="coord-grid">
+          <div><dt>Latitude</dt><dd id="prev-lat">-</dd></div>
+          <div><dt>Longitude</dt><dd id="prev-lon">-</dd></div>
+          <div><dt>Accuracy</dt><dd id="prev-acc">-</dd></div>
+          <div><dt>Source</dt><dd id="prev-src">-</dd></div>
+        </dl>
+        <button type="button" id="btn-submit" class="btn btn-confirm">
+          Confirm &amp; Share Location
+        </button>
+      </div>
+
+      <div id="result-panel" class="result-panel hidden">
+        <h3>Submission Complete</h3>
+        <p>Your one-time authorized location has been recorded for this session.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.HWS_SESSION_ID = "{{ session_id }}";
+  </script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "project_name": "I Was Watching On You",
+  "banner": "HAS WATCHING",
+  "version": "1.0.0",
+  "developer": "Sam Nahutdo",
+  "tagline": "Every Coordinate Tells a Story.",
+  "host": "127.0.0.1",
+  "port": 8080,
+  "use_https": false,
+  "ssl_cert": "",
+  "ssl_key": "",
+  "default_session_ttl_minutes": 30,
+  "site_title": "Authorized Location Sharing Demonstration",
+  "site_theme": "dark"
+}
